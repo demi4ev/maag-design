@@ -82,8 +82,8 @@ img{display:block}
 .price s{text-decoration:none;position:relative}
 .price s::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5px solid var(--black)}
 .price .sale{background:var(--sale);padding:0 4px}
-.clr{display:flex;gap:4px;align-items:flex-end;font-size:10px;line-height:14px;letter-spacing:.4px}
-.clr i{display:block;width:8px;height:8px;margin-bottom:2px;border:.5px solid var(--gray)}
+.clr{display:flex;gap:4px;align-items:center;font-size:10px;line-height:14px;letter-spacing:.4px}
+.clr i{display:block;width:8px;height:8px;border:.5px solid var(--gray)}
 .btns{display:flex;align-items:center}
 .btns button{display:block;width:20px;height:20px}
 .btns img{width:20px;height:20px}
@@ -98,10 +98,10 @@ img{display:block}
 .sec+.sec{padding-top:0}
 .sec .lbl{font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase;width:100%;text-align:center}
 .sw,.sz{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
-.sw button{display:flex;align-items:center;justify-content:center;padding:8px;border:.5px solid transparent}
+.sw button{display:block;padding:4px;border:.5px solid transparent}
 .sw button.on{border-color:var(--black)}
-.sw i{display:block;width:16px;height:16px;border:.5px solid var(--gray)}
-.sw button.out i{background-image:linear-gradient(to top right,transparent calc(50% - .5px),var(--black) calc(50% - .5px),var(--black) calc(50% + .5px),transparent calc(50% + .5px))}
+.sw button.out{opacity:.4}
+.sw img{display:block;width:52px;height:70px;object-fit:cover}
 .sz button{display:flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:6px 2px;background:var(--white);border:.5px solid var(--gray);font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase;text-align:center}
 .sz button:hover:not(:disabled){border-color:var(--black)}
 .sz button:disabled{background:var(--ph);border-color:var(--ph);color:var(--mute);cursor:default}
@@ -120,14 +120,13 @@ body.sheet-open .sheet{transform:none;visibility:visible}
 .sheet .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sheet .meta{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:4px 32px 0 0}
 .sheet .meta b{font-weight:700;font-size:12px;line-height:18px;letter-spacing:.48px;text-transform:uppercase}
-.sheet .meta span{font-size:10px;line-height:14px;letter-spacing:.4px}
+.sheet .meta span{font-size:11px;line-height:14px;letter-spacing:.44px;text-transform:uppercase}
 .sheet .x{position:absolute;right:0;top:1px;width:24px;height:24px}
 .sheet .x img{width:24px;height:24px}
 .sheet .sec{align-items:flex-start;padding:0;gap:7px}
 .sheet .sec+.sec{padding:0}
 .sheet .sec .lbl{text-align:left}
 .sheet .sw,.sheet .sz{justify-content:flex-start;flex-wrap:nowrap}
-.sheet .sw button{padding:8px}
 .sheet .sz button{font-size:14px}
 .sheet .donebar{display:flex;align-items:center;gap:30px;height:53px;padding-bottom:6px;align-items:flex-end;font-size:12px;line-height:18px}
 .sheet .donebar .ok{display:flex;gap:4px;align-items:center;letter-spacing:.24px;white-space:nowrap}
@@ -217,31 +216,35 @@ body.sheet-open .sheet{transform:none;visibility:visible}
 {
 const SIZES=['XS','S','M','L','XL','XXL','XXXL'];
 /* per-colour stock: the backend would give photo + sizes for each colour */
-const COLORS=[
-  {c:'#a29bcb',n:'Лавандовый',out:['XS']},
-  {c:'#ffffff',n:'Белый',out:['XS','S']},
-  {c:'#d3a5a5',n:'Розовый',out:[]},
-  {c:'#efe8b9',n:'Светло-жёлтый',out:['XXXL']},
-  {c:'#8b8b8b',n:'Серый',out:['XS','XXL']}
+/* per-colour data: the backend would give photo + sizes for each colour */
+const BODY=[
+  {n:'Белый',c:'#f2f2f2',img:'assets/body-white.jpg',th:'assets/t-white.jpg',out:['XS']},
+  {n:'Чёрный',c:'#1a1a1a',img:'assets/body-black.jpg',th:'assets/t-black.jpg',out:['XS','S']},
+  {n:'Красный',c:'#d9202e',img:'assets/body-red.jpg',th:'assets/t-red.jpg',out:[]}
 ];
-const photos=['p5','p6','p1','p2','p3','p4','p5','p6'];
 const TITLE='Сапоги трубы фантазийные на каблуке';
-const cards=photos.map(p=>({img:`assets/${p}.jpg`,color:0,st:'idle',size:null,t:0}));
+/* cards the mockup has no colour photos for: the card's own photo stands in for each colour */
+const stub=p=>[0,1,2].map(i=>({n:'Цвет '+(i+1),c:'#a29bcb',img:p,th:p,out:i===0?['XS']:[]}));
+const cards=[
+  {title:'Боди из хлопка',price:'1 999 ₽',old:'2 999 ₽',v:BODY,color:2},
+  {title:'Боди из хлопка',price:'1 999 ₽',v:BODY,color:1},
+  ...['p1','p2','p3','p4','p5','p6'].map(p=>({title:TITLE,price:'7 999 ₽',v:stub(`assets/${p}.jpg`),color:0}))
+].map(c=>({...c,st:'idle',size:null,t:0}));
 let count=0,openIdx=-1,cols=2;
 const $=s=>document.querySelector(s),grid=$('#grid'),sheet=$('#sheet'),badge=$('#badge');
 const mob=()=>matchMedia('(max-width:760px)').matches;
 
-const swatches=(c,ci)=>`<div class="sw" role="radiogroup" aria-label="Цвет">${COLORS.map((k,i)=>`<button role="radio" aria-checked="${i===c.color}" aria-label="${k.n}${k.out.length===SIZES.length?', нет в наличии':''}" class="${i===c.color?'on':''}${k.out.length===SIZES.length?' out':''}" data-act="color" data-i="${ci}" data-c="${i}"><i style="background:${k.c}"></i></button>`).join('')}</div>`;
-const sizes=(c,ci)=>`<div class="sz">${SIZES.map(s=>`<button data-act="size" data-i="${ci}" data-s="${s}"${COLORS[c.color].out.includes(s)?' disabled aria-label="'+s+', нет в наличии"':''}>${s}</button>`).join('')}</div>`;
+const swatches=(c,ci)=>`<div class="sw" role="radiogroup" aria-label="Цвет">${c.v.map((k,i)=>`<button role="radio" aria-checked="${i===c.color}" aria-label="${k.n}${k.out.length===SIZES.length?', нет в наличии':''}" class="${i===c.color?'on':''}${k.out.length===SIZES.length?' out':''}" data-act="color" data-i="${ci}" data-c="${i}"><img src="${k.th}" alt=""></button>`).join('')}</div>`;
+const sizes=(c,ci)=>`<div class="sz">${SIZES.map(s=>`<button data-act="size" data-i="${ci}" data-s="${s}"${c.v[c.color].out.includes(s)?' disabled aria-label="'+s+', нет в наличии"':''}>${s}</button>`).join('')}</div>`;
 const pick=(c,ci)=>`<div class="sec"><span class="lbl">Цвет</span>${swatches(c,ci)}</div><div class="sec"><span class="lbl">Размер</span>${sizes(c,ci)}</div>`;
 
 const cardHtml=(c,i)=>`<article class="card" data-i="${i}" data-st="${c.st}">
-  <a class="img" href="#"><img data-src="${c.img}" alt="">
+  <a class="img" href="#"><img data-src="${c.v[c.color].img}" alt="">
     <div class="panel" data-stop></div>
     <div class="done" data-stop><span class="ok"><img data-src="assets/icon-check.svg" alt=""><span>Добавлено · <b class="sz-l" style="font-weight:300"></b></span></span><button data-act="undo" data-i="${i}">Отменить</button></div>
   </a>
   <div class="info"><div class="tp">
-    <div><a class="name t14" href="#">${TITLE}</a><div class="price t14"><s>7 999 ₽</s><span class="sale">7 999 ₽</span></div></div>
+    <div><a class="name t14" href="#">${c.title}</a><div class="price t14">${c.old?`<s>${c.old}</s><span class="sale">${c.price}</span>`:`<span>${c.price}</span>`}</div></div>
     <div class="clr"><i></i><span class="more"></span></div>
   </div>
   <div class="btns"><button class="add" data-act="add" data-i="${i}" aria-label="Добавить в корзину" aria-expanded="false"><img data-src="assets/icon-add.svg" alt=""></button><button aria-label="В избранное"><img data-src="assets/like.svg" alt=""></button></div></div>
@@ -255,8 +258,9 @@ function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(img=>{
 function paintCard(i){
   const c=cards[i],el=grid.children[i];
   el.dataset.st=c.st;
-  el.querySelector('.clr i').style.background=COLORS[c.color].c;
-  el.querySelector('.more').textContent='+2'; /* как в макете */
+  el.querySelector('.clr i').style.background=c.v[c.color].c;
+  const im=el.querySelector('.img>img');if(im.getAttribute('src')!==c.v[c.color].img){im.style.visibility='';im.parentElement.classList.remove('miss');im.src=c.v[c.color].img}
+  el.querySelector('.more').textContent='+'+(c.v.length-1);
   el.querySelector('.panel').innerHTML=pick(c,i);
   el.querySelector('.sz-l').textContent=c.size||'';
   el.querySelector('.add').setAttribute('aria-expanded',c.st==='picking');
@@ -268,7 +272,7 @@ function paintBadge(bump){
 function paintSheet(){
   const c=cards[openIdx];
   if(!c){document.body.classList.remove('sheet-open','lock');return}
-  const head=`<div class="top"><div class="thumb"><img src="${c.img}" alt=""></div><div class="meta"><b>${TITLE}</b><span class="t10">7 999 ₽</span></div><button class="x" data-act="close" aria-label="Закрыть"><img src="assets/close.svg" alt=""></button></div>`;
+  const head=`<div class="top"><div class="thumb"><img src="${c.v[c.color].img}" alt=""></div><div class="meta"><b>${c.title}</b><span>${c.price}</span></div><button class="x" data-act="close" aria-label="Закрыть"><img src="assets/close.svg" alt=""></button></div>`;
   sheet.innerHTML=head+(c.st==='added'
     ?`<div class="donebar"><span class="ok"><img src="assets/icon-check.svg" alt=""><span>Добавлено · ${c.size}</span></span><span class="acts"><button data-act="undo" data-i="${openIdx}">Отменить</button><a href="#" data-act="cart">В корзину</a></span></div>`
     :pick(c,openIdx));
