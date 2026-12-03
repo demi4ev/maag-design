@@ -20,10 +20,10 @@ Open `maag-1115/index.html` in a browser, no build step.
 - `maag-1115/` — MAAG collection page with footer overscroll
 - `ecru-173/` — ECRU, доработка анимации зума при наведении (ссылка `/ecru-173/`)
   - Вкладки «Главная» / «PLP» в плавающей панели внизу; варианты hover переключаются кнопками, длительность и кривая регулируются
-  - Главная: вёрстка по Figma «ECRU» (1440 / 768 / 360), 4 плитки категорий, 7 вариантов hover без зума + «Сейчас» для сравнения (Inset, заливка заголовка, линия + стрелка, курсор-метка, блик, параллакс, кнопка снизу)
+  - Главная: вёрстка по Figma «ECRU» (1440 / 768 / 360), 4 плитки категорий, варианты hover + «Сейчас» для сравнения: Inset, засветление остальных (как на Bershka), мягкий зум 1.08 (медленно, ease-out), блюр остальных (матовое стекло), кнопка снизу
   - PLP: карточки каталога «Джинсы», варианты B кроссфейд, C синхронный микро-зум, D шторка, E сдвиг, F скраббинг + «Сейчас»
   - Фото PLP подгружаются с CDN ecrubrand.com (нужен интернет); остальные ассеты лежат в `assets/`. Текст hero 2 сделан белым ради читаемости на затемнённом фото, в макете он чёрный
-  - Старт с нужным вариантом по хэшу: `ecru-173/#fill`, `#plp-D` и т. д.
+  - Старт с нужным вариантом по хэшу: `ecru-173/#dim`, `#plp-D` и т. д.
 - `vilet-132/` — VILET home page with expanding menu (1440 / 768 / 360 from Figma «main-menu 18-11-2026»)
   - Menu opens from the burger, «Одежда» expands the submenu (side panel on desktop/tablet, replaces the list on mobile), Esc / overlay / ✕ close it
   - Placeholders (grey blocks) mark photos not yet exported from Figma: «Pants» heroes, «Tops»/«Looks» tiles, #VILETLOOKS grid
