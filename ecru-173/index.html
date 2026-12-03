@@ -68,7 +68,6 @@ img{display:block}
 .tile-title span{position:relative}
 .tile-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--ph)}
 .tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
-.tile-cta{display:none}
 
 /* ---------- get the look ---------- */
 .look{background:var(--black);color:var(--white);display:flex;flex-direction:column;align-items:center}
@@ -133,10 +132,6 @@ img{display:block}
 body[data-hv=now] .tile-img img{transition:transform .3s}
 body[data-hv=now] .tile:hover .tile-img img{transform:scale(1.15)}
 
-/* 1 · Inset: фото «отъезжает» внутри рамки, без увеличения */
-body[data-hv=inset] .tile-img img{transition:transform var(--d) var(--e)}
-body[data-hv=inset] .tile:is(:hover,:focus-visible) .tile-img img{transform:scale(.94)}
-
 /* 2 · Засветление остальных (как на Bershka): наведённая плитка не меняется */
 body[data-hv=dim] .tile-img{transition:opacity var(--d) var(--e)}
 body[data-hv=dim] .cats:has(.tile:is(:hover,:focus-visible)) .tile:not(:is(:hover,:focus-visible)) .tile-img{opacity:.4}
@@ -148,12 +143,6 @@ body[data-hv=zoom] .tile:is(:hover,:focus-visible) .tile-img img{transform:scale
 /* 4 · Блюр остальных: лёгкое матовое стекло, наведённая плитка остаётся чёткой */
 body[data-hv=blur] .tile-img::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(4px) saturate(.9);backdrop-filter:blur(4px) saturate(.9);opacity:0;transition:opacity var(--d) var(--e)}
 body[data-hv=blur] .cats:has(.tile:is(:hover,:focus-visible)) .tile:not(:is(:hover,:focus-visible)) .tile-img::after{opacity:1}
-
-/* 5 · Кнопка снизу + мягкое затемнение низа */
-body[data-hv=cta] .tile-img::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.28),rgba(0,0,0,0) 45%);opacity:0;transition:opacity var(--d) var(--e)}
-body[data-hv=cta] .tile-cta{display:inline-block;position:absolute;z-index:3;left:12px;bottom:12px;padding:8px 12px;background:var(--white);color:var(--black);font-weight:700;font-size:12px;line-height:16px;text-transform:uppercase;transform:translateY(calc(100% + 16px));transition:transform var(--d) var(--e)}
-body[data-hv=cta] .tile:is(:hover,:focus-visible) .tile-img::after{opacity:1}
-body[data-hv=cta] .tile:is(:hover,:focus-visible) .tile-cta{transform:none}
 
 /* ================= PLP: варианты hover ================= */
 body[data-hv=plp-now] .media .a{transition:transform .3s}
@@ -220,7 +209,7 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
 }
 </style>
 </head>
-<body data-hv="inset">
+<body data-hv="dim">
 
 <header class="hdr">
   <div class="hdr-in">
@@ -249,10 +238,10 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
   </section>
 
   <section class="cats" id="cats">
-    <a class="tile" href="#"><div class="tile-title"><span>TOPS AND BODYSUITS</span></div><div class="tile-img"><img src="assets/cat-tops.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
-    <a class="tile" href="#"><div class="tile-title"><span>DRESSES AND JUMPSUITS</span></div><div class="tile-img"><img src="assets/cat-dresses.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
-    <a class="tile" href="#"><div class="tile-title"><span>TROUSERS</span></div><div class="tile-img"><img src="assets/cat-trousers.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
-    <a class="tile" href="#"><div class="tile-title"><span>SHORTS AND BERMUDAS</span></div><div class="tile-img"><img src="assets/cat-shorts.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>TOPS AND BODYSUITS</span></div><div class="tile-img"><img src="assets/cat-tops.jpg" alt=""></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>DRESSES AND JUMPSUITS</span></div><div class="tile-img"><img src="assets/cat-dresses.jpg" alt=""></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>TROUSERS</span></div><div class="tile-img"><img src="assets/cat-trousers.jpg" alt=""></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>SHORTS AND BERMUDAS</span></div><div class="tile-img"><img src="assets/cat-shorts.jpg" alt=""></div></a>
   </section>
 
   <section class="hero shade">
@@ -333,11 +322,9 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
   var VARS={
     home:[
       ['now','Сейчас · зум','Текущее поведение (для сравнения).','Фото увеличивается на 15% — такой зум и хотят убрать.',1],
-      ['inset','1 · Inset','Фото слегка уменьшается внутри рамки.','Зум наоборот: ничего не обрезается и не растёт, кадр «отъезжает» и появляется воздух по краям. Самый спокойный.'],
-      ['dim','2 · Засветление остальных','Наведённая плитка остаётся как есть, остальные светлеют.','Приём как на Bershka: внимание уходит на одну плитку, сама она не меняется и не увеличивается.'],
-      ['zoom','3 · Мягкий зум','Фото медленно увеличивается на 8% с плавным замедлением.','Зум остаётся, но слабее текущего (1.08 вместо 1.15) и вдвое медленнее, с ease-out без рывка.'],
-      ['blur','4 · Блюр остальных','Остальные плитки слегка размываются, как матовое стекло.','Наведённая плитка остаётся чёткой. Эффект лёгкий, но заметный; без увеличения.'],
-      ['cta','5 · Кнопка снизу','Снизу выезжает метка «Смотреть →», низ фото слегка темнеет.','Явный призыв к действию; без зума. Подходит, если нужно подсказать, что плитка кликабельна.']
+      ['dim','1 · Засветление остальных','Наведённая плитка остаётся как есть, остальные светлеют.','Приём как на Bershka: внимание уходит на одну плитку, сама она не меняется и не увеличивается.'],
+      ['zoom','2 · Мягкий зум','Фото медленно увеличивается на 8% с плавным замедлением.','Зум остаётся, но слабее текущего (1.08 вместо 1.15) и вдвое медленнее, с ease-out без рывка.'],
+      ['blur','3 · Блюр остальных','Остальные плитки слегка размываются, как матовое стекло.','Наведённая плитка остаётся чёткой. Эффект лёгкий, но заметный; без увеличения.'],
     ],
     plp:[
       ['plp-now','Сейчас','Текущее поведение (для сравнения).','Основное фото увеличивается до 1.15, второе проявляется без зума — кадр дважды меняет масштаб и «прыгает».',1],
@@ -348,7 +335,7 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
       ['plp-F','F · Скраббинг','Положение курсора по горизонтали выбирает одно из 4 фото; внизу индикатор.','Быстрый просмотр всех ракурсов без перехода в карточку.']
     ]
   };
-  var state={view:'home',hv:'inset',d:450,e:'cubic-bezier(.2,.6,.2,1)'};
+  var state={view:'home',hv:'dim',d:450,e:'cubic-bezier(.2,.6,.2,1)'};
   var panel=document.getElementById('panel');
   var views={home:document.getElementById('view-home'),plp:document.getElementById('view-plp')};
 
@@ -367,7 +354,7 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
     function btn(r,txt,on,fn,cls){var b=document.createElement('button');b.textContent=txt;b.className=(on?'on ':'')+(cls||'');b.onclick=fn;r.appendChild(b);return b}
     var r=row();
     var s=document.createElement('div');s.className='seg2';r.appendChild(s);
-    btn(s,'Главная',state.view==='home',function(){state.view='home';state.hv='inset';apply(true);window.scrollTo(0,0)});
+    btn(s,'Главная',state.view==='home',function(){state.view='home';state.hv='dim';apply(true);window.scrollTo(0,0)});
     btn(s,'PLP',state.view==='plp',function(){state.view='plp';state.hv='plp-B';apply(true);window.scrollTo(0,0)});
     var t=document.createElement('span');t.className='ti';t.textContent='ECRU-173 · Доработка анимации зума';r.appendChild(t);
     var r2=row('scroll');
@@ -386,7 +373,7 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
     t.addEventListener('click',function(e){e.preventDefault()});
   });
 
-  /* старт по хэшу: #inset, #dim, #zoom, #blur … #plp-B … */
+  /* старт по хэшу: #dim, #zoom, #blur … #plp-B … */
   var h=location.hash.slice(1);
   var all=VARS.home.concat(VARS.plp);
   var hit=all.filter(function(v){return v[0]===h})[0];
