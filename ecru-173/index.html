@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECRU-173 — Доработка анимации зума</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+/*
+Макет: Figma ECRU, секция «Section 2» — фреймы «1440 - main» / «768 - main» / «360 - main».
+Токены: text-1000 #000, text-000 #fff, text-500 #919191, border-1000 #000, border-300 #e6e6e6, surface-1000 #000.
+Шрифт: Pretendard (Bold — заголовки, SemiBold — шапка), как в макете.
+Задача ECRU-173: варианты hover для товарных блоков.
+  • Главная: плитки категорий (TOPS AND BODYSUITS, DRESSES AND JUMPSUITS, TROUSERS, SHORTS AND BERMUDAS) — одно фото на плитку.
+  • PLP: карточка товара — основное фото + 3 дополнительных, как в каталоге ecrubrand.com/catalog/women-jeans/.
+Переключатель вариантов — плавающая панель внизу (не часть макета ECRU).
+*/
+:root{
+  --black:#000;--white:#fff;--mute:#919191;--line:#e6e6e6;--ph:#efeeec;
+  --font:Pretendard,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --d:450ms;--e:cubic-bezier(.2,.6,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--white);color:var(--black);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img{display:block}
+:focus-visible{outline:1px solid var(--black);outline-offset:3px}
+.view[hidden]{display:none}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:30;background:var(--white);border-bottom:1px solid var(--black);height:41px}
+.hdr-in{position:relative;display:flex;align-items:center;gap:40px;height:40px;padding:0 30px}
+.hdr .left{display:flex;align-items:center;gap:40px;flex:1;min-width:0}
+.hdr .search{display:flex;align-items:center;gap:12px;padding-right:24px;height:40px;border-right:1px solid var(--black);font-weight:600;font-size:12px;line-height:18px;text-transform:uppercase}
+.hdr .search img,.hdr .ico img{width:20px;height:20px}
+.hdr .gender{display:flex;gap:20px;font-weight:600;font-size:12px;line-height:18px;text-transform:uppercase}
+.hdr .gender a{padding:10px 0;color:var(--mute)}
+.hdr .gender a.on{color:var(--black);border-bottom:2px solid var(--black)}
+.hdr .right{display:flex;align-items:center;justify-content:flex-end;gap:28px;font-weight:600;font-size:12px;line-height:18px;text-transform:uppercase}
+.hdr .lang{display:flex;gap:12px}.hdr .lang .off{color:var(--mute)}
+.hdr .geo{display:flex;align-items:center;gap:6px}.hdr .geo img{width:16px;height:16px}
+.hdr .logo{position:absolute;left:50%;top:50%;width:95px;height:26px;transform:translate(-50%,-50%)}
+.hdr .ico{display:flex;align-items:center}
+.hdr .only-m{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;aspect-ratio:1440/810;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:24px;padding:56px 30px;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero.shade .txt{color:var(--white)}
+.sp{height:150px;background:var(--white)}
+.hero.shade::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 59.865%,rgba(0,0,0,.5))}
+.hero .txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;text-transform:uppercase}
+.hero .eyebrow{padding:2px 4px;font-weight:700;font-size:16px;line-height:18px}
+.hero h2{margin:0;padding:4px 8px;font-weight:700;font-size:34px;line-height:38px}
+.pag{position:relative;z-index:2;display:flex;gap:12px;align-items:flex-start}
+.pag i{display:block;width:4px;height:4px;background:var(--white);opacity:.5}
+.pag b{display:flex;align-items:center;width:60px;height:4px;background:rgba(255,255,255,.5)}
+.pag b::after{content:"";width:40px;height:4px;background:var(--white)}
+.hero .sound{position:absolute;z-index:2;right:24px;bottom:24px;width:20px;height:20px}
+
+/* ---------- плитки категорий (главная) ---------- */
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.tile{position:relative;display:flex;flex-direction:column;min-width:0}
+.tile-title{position:relative;display:flex;justify-content:center;padding:0 8px;overflow:hidden;font-weight:700;font-size:18px;line-height:24px;text-align:center;text-transform:uppercase}
+.tile-title span{position:relative}
+.tile-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--ph)}
+.tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.tile-cta{display:none}
+
+/* ---------- get the look ---------- */
+.look{background:var(--black);color:var(--white);display:flex;flex-direction:column;align-items:center}
+.look h2{margin:0;width:100%;padding:30px 30px 16px;text-align:center;font-weight:700;font-size:34px;line-height:38px;text-transform:uppercase}
+.look-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.look-grid a{position:relative;display:flex;align-items:flex-end;aspect-ratio:4/5;padding:8px 16px}
+.look-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.look-grid p{position:relative;margin:0;width:100%;text-align:center;font-weight:700;font-size:18px;line-height:24px;text-transform:uppercase}
+.look .btn{margin:24px 32px 40px;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:10px 14px;border:2px solid var(--white);font-weight:700;font-size:14px;line-height:20px;text-transform:uppercase;white-space:nowrap}
+
+/* ---------- footer ---------- */
+.ftr .sub{display:flex;flex-direction:column;align-items:center;gap:32px;padding:80px 30px 48px;text-align:center}
+.ftr .sub h3{margin:0 0 8px;font-weight:700;font-size:40px;line-height:48px}
+.ftr .sub p{margin:0;font-weight:700;font-size:18px;line-height:24px;text-transform:uppercase}
+.ftr .sub .btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:10px 14px;background:var(--black);color:var(--white);font-weight:700;font-size:14px;line-height:20px;text-transform:uppercase}
+.ftr .menu{display:flex;align-items:center;gap:80px;padding:20px 30px}
+.ftr .menu .list{display:flex;flex:1;gap:24px;font-weight:700;font-size:12px;line-height:18px;text-transform:uppercase;white-space:nowrap}
+.ftr .menu .soc{display:flex;gap:24px;width:120px}
+.ftr .menu .soc img{width:24px;height:24px}
+.ftr .legal{display:flex;justify-content:space-between;gap:20px;padding:20px 30px;border-top:1px solid var(--line);font-size:12px;line-height:18px}
+.ftr .legal .l{display:flex;flex-wrap:wrap;gap:8px 20px}
+
+/* ---------- PLP ---------- */
+.plp-head{text-align:center;padding:16px 0 0}
+.plp-head h1{margin:0;font-weight:700;font-size:48px;line-height:56px;text-transform:uppercase}
+.plp-filters{display:flex;gap:28px;justify-content:center;padding:18px 20px 22px;flex-wrap:wrap;font-weight:600;font-size:14px;text-transform:uppercase;color:var(--mute)}
+.plp-filters .on{color:var(--black)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;display:block}
+.media{position:relative;aspect-ratio:3/4;overflow:hidden;background:#efefef}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.media .c,.media .d{display:none}
+.lab{position:absolute;top:8px;left:8px;z-index:4;background:rgba(255,255,255,.6);font-size:12px;font-weight:600;line-height:18px;padding:4px 8px;text-transform:uppercase}
+.info{padding:10px 8px 24px}
+.info small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:6px}
+.info h3{margin:0 0 6px;font-size:14px;font-weight:600;text-transform:uppercase;line-height:1.3}
+.info p{margin:0;font-size:14px;font-weight:600}
+.seg{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:4px;z-index:4;opacity:0;transition:opacity .2s}
+.seg i{flex:1;height:2px;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.35)}
+.seg i.on{background:#fff}
+.note{padding:28px 30px 120px;font-size:12px;line-height:18px;color:var(--mute);max-width:980px}
+
+/* ---------- панель вариантов (не часть макета) ---------- */
+#panel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100;width:min(1040px,calc(100vw - 20px));background:#111;color:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:12px/1.35 var(--font)}
+#panel .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+#panel .r.scroll{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+#panel button{flex:none;padding:6px 10px;border-radius:6px;background:#2b2b2b;color:#ddd;white-space:nowrap}
+#panel button:hover{background:#3a3a3a}
+#panel button.on{background:#fff;color:#111;font-weight:600}
+#panel button.cur{background:transparent;border:1px dashed #666;color:#aaa}
+#panel button.cur.on{background:#666;color:#fff;border-color:#666}
+#panel .seg2{display:flex;gap:4px;padding-right:8px;margin-right:2px;border-right:1px solid #333}
+#panel .desc{text-align:center;color:#d6d6d6;padding:0 4px}
+#panel .desc b{color:#fff}
+#panel label{display:flex;gap:6px;align-items:center;color:#aaa}
+#panel select,#panel input{font:inherit}
+#panel .ti{color:#888}
+#cursor{position:fixed;z-index:99;pointer-events:none;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:#fff;color:#000;font:700 11px/84px var(--font);text-align:center;letter-spacing:.04em;transform:scale(0);transition:transform .25s var(--e);box-shadow:0 2px 14px rgba(0,0,0,.15)}
+#cursor.on{transform:scale(1)}
+
+/* ================= HOME: варианты hover (только устройства с hover) ================= */
+@media(hover:hover){
+/* Сейчас: зум 1.15 */
+body[data-hv=now] .tile-img img{transition:transform .3s}
+body[data-hv=now] .tile:hover .tile-img img{transform:scale(1.15)}
+
+/* 1 · Inset: фото «отъезжает» внутри рамки, без увеличения */
+body[data-hv=inset] .tile-img img{transition:transform var(--d) var(--e)}
+body[data-hv=inset] .tile:is(:hover,:focus-visible) .tile-img img{transform:scale(.94)}
+
+/* 2 · Заливка заголовка: чёрная плашка поднимается за названием */
+body[data-hv=fill] .tile-title::before{content:"";position:absolute;inset:0;background:var(--black);transform:translateY(101%);transition:transform var(--d) var(--e)}
+body[data-hv=fill] .tile-title span{transition:color var(--d) var(--e)}
+body[data-hv=fill] .tile:is(:hover,:focus-visible) .tile-title::before{transform:none}
+body[data-hv=fill] .tile:is(:hover,:focus-visible) .tile-title span{color:var(--white)}
+
+/* 3 · Подчёркивание + стрелка */
+body[data-hv=line] .tile-title span{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0 2px;transition:background-size var(--d) var(--e)}
+body[data-hv=line] .tile-title span::after{content:"\2192";display:inline-block;margin-left:0;max-width:0;overflow:hidden;vertical-align:top;opacity:0;transform:translateX(-6px);transition:max-width var(--d) var(--e),margin var(--d) var(--e),opacity var(--d) var(--e),transform var(--d) var(--e)}
+body[data-hv=line] .tile:is(:hover,:focus-visible) .tile-title span{background-size:100% 2px}
+body[data-hv=line] .tile:is(:hover,:focus-visible) .tile-title span::after{max-width:1.2em;margin-left:8px;opacity:1;transform:none}
+
+/* 4 · Курсор-метка «СМОТРЕТЬ» */
+body[data-hv=cursor] .tile,body[data-hv=cursor] .tile *{cursor:none}
+
+/* 5 · Блик */
+body[data-hv=sheen] .tile-img::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(-120%)}
+body[data-hv=sheen] .tile:is(:hover,:focus-visible) .tile-img::after{transform:translateX(120%);transition:transform calc(var(--d)*2) var(--e)}
+
+/* 6 · Параллакс по курсору: фото заранее чуть шире кадра (1.06), на hover смещается за курсором */
+body[data-hv=parallax] .tile-img img{transform:translate(0,0) scale(1.06);transition:transform .35s ease-out;will-change:transform}
+body[data-hv=parallax] .tile:hover .tile-img img{transform:translate(calc(var(--mx,0)*-10px),calc(var(--my,0)*-10px)) scale(1.06);transition:transform .12s linear}
+
+/* 7 · Кнопка снизу + мягкое затемнение низа */
+body[data-hv=cta] .tile-img::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.28),rgba(0,0,0,0) 45%);opacity:0;transition:opacity var(--d) var(--e)}
+body[data-hv=cta] .tile-cta{display:inline-block;position:absolute;z-index:3;left:12px;bottom:12px;padding:8px 12px;background:var(--white);color:var(--black);font-weight:700;font-size:12px;line-height:16px;text-transform:uppercase;transform:translateY(calc(100% + 16px));transition:transform var(--d) var(--e)}
+body[data-hv=cta] .tile:is(:hover,:focus-visible) .tile-img::after{opacity:1}
+body[data-hv=cta] .tile:is(:hover,:focus-visible) .tile-cta{transform:none}
+
+/* ================= PLP: варианты hover ================= */
+body[data-hv=plp-now] .media .a{transition:transform .3s}
+body[data-hv=plp-now] .media .b{opacity:0;transition:opacity .3s}
+body[data-hv=plp-now] .card:hover .a{transform:scale(1.15)}
+body[data-hv=plp-now] .card:hover .b{opacity:1}
+
+body[data-hv=plp-B] .media .b{opacity:0;transition:opacity var(--d) var(--e)}
+body[data-hv=plp-B] .card:hover .b{opacity:1}
+
+body[data-hv=plp-C] .media img{transition:transform 700ms var(--e),opacity var(--d) var(--e)}
+body[data-hv=plp-C] .media .b{opacity:0}
+body[data-hv=plp-C] .card:hover .a,body[data-hv=plp-C] .card:hover .b{transform:scale(1.035)}
+body[data-hv=plp-C] .card:hover .b{opacity:1}
+
+body[data-hv=plp-D] .media .b{clip-path:inset(100% 0 0 0);transition:clip-path calc(var(--d) + 100ms) var(--e)}
+body[data-hv=plp-D] .card:hover .b{clip-path:inset(0)}
+
+body[data-hv=plp-E] .media .a{transition:transform calc(var(--d) + 100ms) var(--e)}
+body[data-hv=plp-E] .media .b{transform:translateY(100%);transition:transform calc(var(--d) + 100ms) var(--e)}
+body[data-hv=plp-E] .card:hover .a{transform:translateY(-100%)}
+body[data-hv=plp-E] .card:hover .b{transform:none}
+
+body[data-hv=plp-F] .media img{display:block;opacity:0}
+body[data-hv=plp-F] .media img.on{opacity:1}
+body[data-hv=plp-F] .seg{display:flex}
+body[data-hv=plp-F] .card:hover .seg{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){:root{--d:1ms}*{transition-duration:1ms!important}}
+
+/* ================= адаптив: 768 / 360 ================= */
+@media(max-width:1000px){
+  .hero{aspect-ratio:768/1024}
+  .cats .tile-title{font-size:18px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plp-head h1{font-size:34px;line-height:42px}
+  .hdr .gender,.hdr .search span,.hdr .right .geo span{display:none}
+  .hdr .search{padding-right:0;border-right:0}
+  .ftr .menu{gap:40px}
+}
+@media(max-width:600px){
+  .hdr-in{padding:0 16px;gap:16px}.hdr .left{gap:16px}
+  .hdr .logo{width:73px;height:20px}
+  .hdr .only-m{display:flex}.hdr .geo{display:none}.hdr .right{gap:16px}
+  .hero{aspect-ratio:360/600;padding:16px;gap:40px}
+  .hero h2{font-size:26px;line-height:30px;padding:4px 0}
+  .hero .txt{width:100%}
+  .hero .sound{right:16px;bottom:16px}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile-title{font-size:14px;line-height:18px;min-height:36px;align-items:flex-end}
+  .look h2{font-size:26px;line-height:30px;padding:30px 16px 16px}
+  .look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .look-grid p{font-size:14px;line-height:18px}
+  .ftr .sub{align-items:flex-start;text-align:left;gap:20px;padding:64px 16px 32px}
+  .ftr .sub h3{font-size:34px;line-height:42px}
+  .ftr .sub p{font-size:14px;line-height:18px}
+  .ftr .menu{flex-direction:column;align-items:flex-start;gap:48px;padding:40px 16px;background:var(--black);color:var(--white)}
+  .ftr .menu .list{flex-direction:column;gap:24px}
+  .ftr .menu .soc{width:auto}.ftr .menu .soc img{filter:invert(1)}
+  .ftr .legal{flex-direction:column;gap:32px;padding:20px 16px;background:var(--black);color:var(--white);border-top-color:#333}
+  #view-home .sp{background:var(--black)}
+  .plp-filters{gap:16px;font-size:12px}
+  #panel{bottom:8px;padding:8px 10px}
+}
+</style>
+</head>
+<body data-hv="inset">
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="left">
+      <a class="ico only-m" href="#" aria-label="Menu"><img src="assets/ico-menu.svg" alt=""></a>
+      <a class="ico only-m" href="#" aria-label="Geo"><img src="assets/ico-geo.svg" alt=""></a>
+      <a class="search" href="#"><img src="assets/ico-search.svg" alt=""><span>Search</span></a>
+      <nav class="gender"><a class="on" href="#">Woman</a><a href="#">Man</a></nav>
+    </div>
+    <a class="logo" href="#" aria-label="ECRU"><img src="assets/logo-ecru.svg" alt="ECRU" width="95" height="26" style="width:100%;height:100%"></a>
+    <div class="right">
+      <div class="lang"><span>EN</span><span class="off">RU</span></div>
+      <a class="geo" href="#"><span>Moscow</span><img src="assets/ico-chevron.svg" alt=""></a>
+      <a class="ico" href="#" aria-label="Saved"><img src="assets/ico-saved.svg" alt=""></a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ ГЛАВНАЯ ============ -->
+<main class="view" id="view-home">
+  <section class="hero">
+    <img src="assets/hero1-a.jpg" alt="">
+    <div class="txt"><div class="eyebrow">Pick your path, find your fit</div><h2>Win a trip to London to see Madison beer</h2></div>
+    <div class="pag"><i></i><i></i><b></b><i></i></div>
+    <img class="sound" src="assets/ico-sound.svg" alt="" style="inset:auto 24px 24px auto;width:20px;height:20px;object-fit:contain">
+  </section>
+
+  <section class="cats" id="cats">
+    <a class="tile" href="#"><div class="tile-title"><span>TOPS AND BODYSUITS</span></div><div class="tile-img"><img src="assets/cat-tops.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>DRESSES AND JUMPSUITS</span></div><div class="tile-img"><img src="assets/cat-dresses.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>TROUSERS</span></div><div class="tile-img"><img src="assets/cat-trousers.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>SHORTS AND BERMUDAS</span></div><div class="tile-img"><img src="assets/cat-shorts.jpg" alt=""><span class="tile-cta">Смотреть →</span></div></a>
+  </section>
+
+  <section class="hero shade">
+    <img src="assets/hero2-a.jpg" alt="">
+    <div class="txt"><div class="eyebrow">Pick your path, find your fit</div><h2>Win a trip to London to see Madison beer</h2></div>
+    <div class="pag"><i></i><i></i><b></b><i></i></div>
+  </section>
+
+  <section class="look">
+    <h2>Get the look</h2>
+    <div class="look-grid">
+      <a href="#"><img src="assets/look-1.jpg" alt=""><p>TOPS AND BODYSUITS</p></a>
+      <a href="#"><img src="assets/look-2.jpg" alt=""><p>TROUSERS</p></a>
+      <a href="#"><img src="assets/look-3.jpg" alt=""><p>SHORTS AND BERMUDAS</p></a>
+      <a href="#"><img src="assets/look-4.jpg" alt=""><p>SHORTS AND BERMUDAS</p></a>
+    </div>
+    <a class="btn" href="#">See all styles</a>
+  </section>
+
+  <footer class="ftr">
+    <div class="sub">
+      <div><h3>SUBSCRIBE TO OUR NEWSLETTER</h3><p>Be the first to get the latest news about trends, promotions and much more!</p></div>
+      <a class="btn" href="#">Subscribe</a>
+    </div>
+    <div class="menu">
+      <div class="list"><a href="#">Editorial</a><a href="#">About us</a><a href="#">Support</a><a href="#">Stores</a><a href="#">Career</a></div>
+      <div class="soc"><img src="assets/ico-vk.svg" alt="VK"><img src="assets/ico-tg.svg" alt="Telegram"><img src="assets/ico-tt.svg" alt="TikTok"></div>
+    </div>
+    <div class="legal">
+      <div class="l"><a href="#">Privacy policy</a><a href="#">Cookies</a><a href="#">Terms of use</a><a href="#">Gift cards terms of use</a></div>
+      <span>ⓒ ECRU 2026, JSC New Fashion (rmixed trade partner)</span>
+    </div>
+  </footer>
+  <div class="sp"></div>
+</main>
+
+<!-- ============ PLP ============ -->
+<main class="view" id="view-plp" hidden>
+  <div class="plp-head"><h1>Джинсы</h1></div>
+  <div class="plp-filters"><span class="on">Все</span><span>Стандартный крой</span><span>Баррел / Балун</span><span>Буткат / Клеш</span><span>Широкие</span><span>Зауженные</span><span>Прямые</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="note">Структура карточки и размеры повторяют каталог ecrubrand.com/catalog/women-jeans/. Фото товаров подгружаются с CDN ECRU, нужен интернет.</div>
+</main>
+
+<div id="cursor">СМОТРЕТЬ</div>
+<div id="panel"></div>
+
+<script>
+(function(){
+  /* ---------- данные PLP ---------- */
+  var P='https://static.ecrubrand.com/resize/rs:fit:640:854:1:1/plain/iblock/';
+  var items=[
+    ['Новинка','Широкие','ДЖИНСЫ ШИРОКОГО КРОЯ','3 599 ₽',['afd/afddee10310326c86a5e7f897433ebed/d51fbe4f1e49cdbeb50bc00a1cf22977','7cf/7cf381284890cdb71eee3a656d1d7af1/456fbe2f4cd3d7c6280d53be8093dcad','d5b/d5bab88350571897350ae626edf4e415/589339c52812f2bde056925789a7c466','c67/c670eabe7263200c0fd5c046b7a8a8ce/f463a6ba9d5fa8e39111c10665bb26d6']],
+    ['Новинка','Клёш','ДЖИНСЫ С НИЗКОЙ ПОСАДКОЙ И ДЕКОРАТИВНЫМИ ЗАДНИМИ КАРМАНАМИ','4 599 ₽',['b47/b4748fba61e0f65e4a6151d1f363d357/231ed58ebadf0cf045439d55c3e9d332','5ef/5ef7ab612fa06dcbfd445b2fb8bcd84e/7de0bab14f122be4c0866e706a372f97','c8c/c8c57d87462de03fcf550c046f27a4a1/af6e7f27f8438b5bc47edd99fd0083b6','279/279bdf617557516fbd39f4f672a16abf/336d58b4bab908ce77ec46891c408a2b']],
+    ['Новинка','Клёш','ЭЛАСТИЧНЫЕ УЗКИЕ ДЖИНСЫ','2 999 ₽',['416/4163ef5042cc2c528a6662af8c479bf6/d6e7fe98fa8b3eb374dfaf48fd32d584','774/774b2439d3e3b7c9267b222cf93d2668/cd2c9201574521750654b69fa7f951be','016/0167516683035c6f18fe580977a71e38/a3cd840b940c8fecf26cfadfac4be0fb','39b/39b08b3174b15fe773dd0d23b4361850/54949f1df39ee1e0937f16ed88e81ab1']],
+    ['Новинка','Приталенный крой','ДЖИНСЫ С ДЕКОРАТИВНЫМИ ЗАВЯЗКАМИ В КОРСЕТНОМ СТИЛЕ','5 999 ₽',['7d8/7d8495f14fa3dc5e9fd7b8c8b641b699/c42817823d49b8f68c26a0fa75aa6ac8','763/76361483f71c6c42474e1fe2509c31ae/ddbd9667caeabe6afc6e6c59a54f3c03','aff/aff6625fb553df77e02935bdbf7bff4f/30beda6ec9c7b61aa1319bdfa86202fd','14e/14ec4e65f8e6ae213590d4d282566882/5fcd1a176318d93bfe8e50dc829df9ea']],
+    ['Новинка','Клёш','ЭЛАСТИЧНЫЕ УЗКИЕ ДЖИНСЫ','2 999 ₽',['2fd/2fde229591c3380481857abd3c77fdb8/f4972d27b00bbc03bc928f251de4e936','879/879db14d2bdb4c0f2a44cf7e0302d000/e7f4bb5e8727d6d98c45794adc0faf00','a16/a16c62764340642934bbdef6c047e103/e7b4da21bc593e1337c8c5d99e81f7bc','85c/85c81a97f6bbb92e0f8701dc475879ad/7de26f55e00cb26c7a189661f458a508']],
+    ['','Клёш','ЭЛАСТИЧНЫЕ ДЖИНСЫ С ЗАДНИМИ КАРМАНАМИ НА КЛАПАНАХ','3 599 ₽',['aac/aac4569120777694b1bb985c03f070a5/1f7262a36b28f3a0a1994d6f7abb9400','b57/b57ccd0c20f2396df92a42ed867100ca/1acde62235eb2921f8fa3135a8e9baec','99c/99c9fa9f5331078dddb19416151abd07/d7b99e09b73d196532b8e5569bf8201a','ab6/ab647858dd8c84e11b3d55744e878650/95e50d88a9dc89c785b5327c9a81b984']],
+    ['','Буткат','ДЖИНСЫ-КЛЁШ С ДЕКОРАТИВНЫМИ ЗАДНИМИ КАРМАНАМИ','3 999 ₽',['a19/a193fe584d7f2820e79bcf4cb725bdbf/4057b8301a874b0473d8c7874af34b7b','131/1316f2827194e9f08903be0f834b8742/dd53d2515695899f731338ada4a90879','77e/77ee9bf9992260472c8352a66b69240f/d74a9b50f0601b7fc28626f86efe4414','465/46558035a83434955d480ffe96bee089/2b6e55f18c715ed67473b052e665ca7f']],
+    ['','Буткат','РАСКЛЕШЕННЫЕ ДЖИНСЫ С НИЗКОЙ ПОСАДКОЙ','3 599 ₽',['8fc/8fc8bce4a16b133283881fa13f8fc4ad/8c62dd0d711ec31f126a8808247d867d','fbc/fbc9b5a35ce38dabffd9c13901664168/69e970b7d3282b20a872b9a6b968e19a','605/60598c3b30809a97a2f21fe2f676e3ce/872b081adf62df11265023ca7e652eb8','9ba/9ba31bff968e5abe5cf06ced119b5bb2/6dbfe453a07b12df9e4db7e98cc962c8']]
+  ];
+  var grid=document.getElementById('grid');
+  items.forEach(function(it){
+    var srcs=it[4].map(function(x){return P+x+'.jpg'});
+    var a=document.createElement('a');a.className='card';a.href='#';a.addEventListener('click',function(e){e.preventDefault()});
+    a.innerHTML=(it[0]?'<div class="lab">'+it[0]+'</div>':'')+'<div class="media">'+srcs.map(function(s,i){return '<img class="'+'abcd'[i]+(i===0?' on':'')+'" src="'+s+'" alt="'+(i?'':it[2])+'" draggable="false"'+(i>1?' loading="lazy"':'')+'>'}).join('')+'<div class="seg">'+srcs.map(function(_,i){return '<i'+(i===0?' class="on"':'')+'></i>'}).join('')+'</div></div><div class="info"><small>'+it[1]+'</small><h3>'+it[2]+'</h3><p>'+it[3]+'</p></div>';
+    var media=a.querySelector('.media'),imgs=[].slice.call(media.querySelectorAll('img')),segs=[].slice.call(media.querySelectorAll('.seg i'));
+    function set(i){imgs.forEach(function(m,k){m.classList.toggle('on',k===i)});segs.forEach(function(m,k){m.classList.toggle('on',k===i)})}
+    media.addEventListener('pointermove',function(e){
+      if(document.body.dataset.hv!=='plp-F')return;
+      var r=media.getBoundingClientRect();
+      set(Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4))));
+    });
+    a.addEventListener('pointerleave',function(){set(0)});
+    grid.appendChild(a);
+  });
+
+  /* ---------- варианты ---------- */
+  var VARS={
+    home:[
+      ['now','Сейчас · зум','Текущее поведение (для сравнения).','Фото увеличивается на 15% — такой зум и хотят убрать.',1],
+      ['inset','1 · Inset','Фото слегка уменьшается внутри рамки.','Зум наоборот: ничего не обрезается и не растёт, кадр «отъезжает» и появляется воздух по краям. Самый спокойный.'],
+      ['fill','2 · Заливка заголовка','Название заливается чёрным снизу вверх.','Акцент уходит на подпись, фото не трогаем. Работает на чёрно-белой графике ECRU.'],
+      ['line','3 · Линия + стрелка','Название подчёркивается, появляется стрелка →.','Типографский вариант: фото неподвижно, интерактивность читается по подписи.'],
+      ['cursor','4 · Курсор-метка','Рядом с курсором появляется метка «СМОТРЕТЬ».','Редакционный приём: фото не меняется. Только для десктопа, на touch эффекта нет.'],
+      ['sheen','5 · Блик','По фото один раз проходит мягкая световая полоса.','Живое, но почти незаметное для композиции фото движение.'],
+      ['parallax','6 · Параллакс','Фото чуть смещается вслед за курсором.','Фото заранее чуть шире кадра (1.06), на hover не увеличивается, только двигается. Ощущение глубины.'],
+      ['cta','7 · Кнопка снизу','Снизу выезжает метка «Смотреть →», низ фото слегка темнеет.','Явный призыв к действию; без зума. Подходит, если нужно подсказать, что плитка кликабельна.']
+    ],
+    plp:[
+      ['plp-now','Сейчас','Текущее поведение (для сравнения).','Основное фото увеличивается до 1.15, второе проявляется без зума — кадр дважды меняет масштаб и «прыгает».',1],
+      ['plp-B','B · Кроссфейд','Плавная смена фото без зума.','Самый спокойный вариант: нет масштабирования, нет скачков. Хорошо работает в плотной сетке.'],
+      ['plp-C','C · Микро-зум','Оба фото синхронно увеличиваются на 3,5%.','Сохраняет ощущение «живой» карточки. Масштаб у обоих слоёв одинаковый, поэтому кадр не прыгает.'],
+      ['plp-D','D · Шторка','Второе фото открывается снизу вверх.','Выразительный «редакционный» переход.'],
+      ['plp-E','E · Сдвиг','Фото сменяют друг друга вертикальным сдвигом.','Заметный, динамичный эффект.'],
+      ['plp-F','F · Скраббинг','Положение курсора по горизонтали выбирает одно из 4 фото; внизу индикатор.','Быстрый просмотр всех ракурсов без перехода в карточку.']
+    ]
+  };
+  var state={view:'home',hv:'inset',d:450,e:'cubic-bezier(.2,.6,.2,1)'};
+  var panel=document.getElementById('panel'),cursor=document.getElementById('cursor');
+  var views={home:document.getElementById('view-home'),plp:document.getElementById('view-plp')};
+
+  function apply(push){
+    document.body.dataset.hv=state.hv;
+    document.documentElement.style.setProperty('--d',state.d+'ms');
+    document.documentElement.style.setProperty('--e',state.e);
+    Object.keys(views).forEach(function(k){views[k].hidden=k!==state.view});
+    cursor.classList.remove('on');
+    if(push)history.replaceState(null,'','#'+state.hv);
+    render();
+  }
+  function find(){var l=VARS[state.view];return l.filter(function(v){return v[0]===state.hv})[0]||l[1]}
+  function render(){
+    panel.innerHTML='';
+    function row(cls){var r=document.createElement('div');r.className='r'+(cls?' '+cls:'');panel.appendChild(r);return r}
+    function btn(r,txt,on,fn,cls){var b=document.createElement('button');b.textContent=txt;b.className=(on?'on ':'')+(cls||'');b.onclick=fn;r.appendChild(b);return b}
+    var r=row();
+    var s=document.createElement('div');s.className='seg2';r.appendChild(s);
+    btn(s,'Главная',state.view==='home',function(){state.view='home';state.hv='inset';apply(true);window.scrollTo(0,0)});
+    btn(s,'PLP',state.view==='plp',function(){state.view='plp';state.hv='plp-B';apply(true);window.scrollTo(0,0)});
+    var t=document.createElement('span');t.className='ti';t.textContent='ECRU-173 · Доработка анимации зума';r.appendChild(t);
+    var r2=row('scroll');
+    VARS[state.view].forEach(function(v){btn(r2,v[1],state.hv===v[0],function(){state.hv=v[0];apply(true)},v[4]?'cur':'')});
+    var cv=find();var d=document.createElement('div');d.className='desc';d.innerHTML='<b>'+cv[2]+'</b> '+cv[3];panel.appendChild(d);
+    var r3=row();
+    var l=document.createElement('label');l.innerHTML='Длительность <input type="range" min="150" max="900" step="50" value="'+state.d+'"> <b>'+state.d+'ms</b>';
+    l.querySelector('input').oninput=function(e){state.d=+e.target.value;l.querySelector('b').textContent=state.d+'ms';document.documentElement.style.setProperty('--d',state.d+'ms')};
+    r3.appendChild(l);
+    var l2=document.createElement('label');l2.innerHTML='Кривая <select><option value="cubic-bezier(.2,.6,.2,1)">ease-out мягкая</option><option value="ease">ease</option><option value="linear">linear</option><option value="cubic-bezier(.16,1,.3,1)">expo-out</option></select>';
+    var sel=l2.querySelector('select');sel.value=state.e;sel.onchange=function(e){state.e=e.target.value;document.documentElement.style.setProperty('--e',state.e)};
+    r3.appendChild(l2);
+  }
+
+  /* курсор-метка и параллакс */
+  document.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch')return;
+    var tile=e.target.closest&&e.target.closest('.tile');
+    if(state.hv==='cursor'){cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.toggle('on',!!tile)}
+    if(state.hv==='parallax'&&tile){
+      var r=tile.querySelector('.tile-img').getBoundingClientRect();
+      tile.style.setProperty('--mx',((e.clientX-r.left)/r.width*2-1).toFixed(3));
+      tile.style.setProperty('--my',((e.clientY-r.top)/r.height*2-1).toFixed(3));
+    }
+  });
+  document.querySelectorAll('.tile').forEach(function(t){
+    t.addEventListener('click',function(e){e.preventDefault()});
+    t.addEventListener('pointerleave',function(){t.style.setProperty('--mx',0);t.style.setProperty('--my',0)});
+  });
+  document.addEventListener('pointerleave',function(){cursor.classList.remove('on')});
+
+  /* старт по хэшу: #inset, #fill, … #plp-B … */
+  var h=location.hash.slice(1);
+  var all=VARS.home.concat(VARS.plp);
+  var hit=all.filter(function(v){return v[0]===h})[0];
+  if(hit){state.hv=hit[0];state.view=hit[0].indexOf('plp-')===0?'plp':'home'}
+  apply(false);
+})();
+</script>
+</body>
+</html>
