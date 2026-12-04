@@ -53,6 +53,8 @@ img{display:block}
 .mh .mlogo img{width:94px;height:26px}
 .mh .mtools{position:absolute;right:8px;top:12px;display:flex;gap:12px;align-items:center}
 .mh .mtools span{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.mh .mtools .srch{display:block;position:relative}
+.mh .mtools .srch img{position:absolute;left:2px;top:1.25px;width:19.484px;height:22.354px}
 
 /* catalog head: title, chips, sort, view icons */
 .head{padding:24px var(--edge) 0 var(--side)}
@@ -82,8 +84,8 @@ img{display:block}
 .price s{text-decoration:none;position:relative}
 .price s::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.5px solid var(--black)}
 .price .sale{background:var(--sale);padding:0 4px}
-.clr{display:flex;gap:4px;align-items:center;font-size:10px;line-height:14px;letter-spacing:.4px}
-.clr i{display:block;width:8px;height:8px;border:.5px solid var(--gray)}
+.clr{display:flex;gap:4px;align-items:center;max-height:12px;font-size:10px;line-height:14px;letter-spacing:.4px}
+.clr i{display:block;flex:none;width:12px;height:12px;border:.5px solid var(--gray)}
 .btns{display:flex;align-items:center}
 .btns button{display:block;width:20px;height:20px}
 .btns img{width:20px;height:20px}
@@ -96,12 +98,17 @@ img{display:block}
 .card[data-st="added"] .done{display:flex}
 .sec{display:flex;flex-direction:column;gap:7px;align-items:center;padding:16px}
 .sec+.sec{padding-top:0}
+.sec.last{padding-bottom:24px}
+.rule{display:block;width:48px;height:0;margin:0 auto;border-top:.5px solid var(--black)}
+.fav{display:flex;gap:4px;align-items:center;justify-content:center;width:100%;padding:16px;font-size:12px;line-height:18px;letter-spacing:.48px;text-transform:uppercase;white-space:nowrap}
+.fav img{width:20px;height:20px}
 .sec .lbl{font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase;width:100%;text-align:center}
 .sw,.sz{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
 .sw button{display:block;padding:4px;border:.5px solid transparent}
 .sw button.on{border-color:var(--black)}
 .sw button.out{opacity:.4}
 .sw img{display:block;width:52px;height:70px;object-fit:cover}
+.sw i{display:block;width:16px;height:16px;border:.5px solid var(--gray)}
 .sz button{display:flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:6px 2px;background:var(--white);border:.5px solid var(--gray);font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase;text-align:center}
 .sz button:hover:not(:disabled){border-color:var(--black)}
 .sz button:disabled{background:var(--ph);border-color:var(--ph);color:var(--mute);cursor:default}
@@ -112,26 +119,28 @@ img{display:block}
 
 /* bottom sheet (360) */
 .dim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:480px;margin:0 auto;background:var(--white);padding:16px;display:flex;flex-direction:column;gap:16px;transform:translateY(100%);visibility:hidden;transition:transform .25s cubic-bezier(.4,0,.2,1),visibility .25s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:480px;margin:0 auto;background:var(--white);padding:16px;display:flex;flex-direction:column;align-items:center;transform:translateY(100%);visibility:hidden;transition:transform .25s cubic-bezier(.4,0,.2,1),visibility .25s}
 body.sheet-open .dim{opacity:1;visibility:visible}
 body.sheet-open .sheet{transform:none;visibility:visible}
-.sheet .top{position:relative;display:flex;gap:16px;align-items:flex-start;width:100%}
-.sheet .thumb{position:relative;flex:none;width:128px;height:180px;overflow:hidden}
-.sheet .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sheet .meta{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:4px 32px 0 0}
-.sheet .meta b{font-weight:700;font-size:12px;line-height:18px;letter-spacing:.48px;text-transform:uppercase}
-.sheet .meta span{font-size:11px;line-height:14px;letter-spacing:.44px;text-transform:uppercase}
-.sheet .x{position:absolute;right:0;top:1px;width:24px;height:24px}
+.sheet .sh-top{align-self:stretch;padding:0 40px 16px 0}
+.sheet .sh-title{display:block;font-weight:300;font-size:12px;line-height:18px;letter-spacing:.24px;text-transform:uppercase}
+.sheet .x{position:absolute;right:16px;top:17px;width:24px;height:24px}
 .sheet .x img{width:24px;height:24px}
-.sheet .sec{align-items:flex-start;padding:0;gap:7px}
-.sheet .sec+.sec{padding:0}
+.sheet .gal{display:flex;align-self:stretch;margin:0 -16px;padding:0 16px 16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sheet .gal::-webkit-scrollbar{display:none}
+.sheet .gal img{flex:none;display:block;width:100px;height:133px;object-fit:cover}
+.sheet .sec{align-self:stretch;align-items:flex-start;padding:0 0 16px;gap:7px}
+.sheet .sec.last{padding-bottom:24px}
 .sheet .sec .lbl{text-align:left}
 .sheet .sw,.sheet .sz{justify-content:flex-start;flex-wrap:nowrap}
 .sheet .sz button{font-size:14px}
-.sheet .donebar{display:flex;align-items:center;gap:30px;height:53px;padding-bottom:6px;align-items:flex-end;font-size:12px;line-height:18px}
+.sheet .donebar{align-self:stretch;display:flex;align-items:center;gap:30px;font-size:12px;line-height:18px}
 .sheet .donebar .ok{display:flex;gap:4px;align-items:center;letter-spacing:.24px;white-space:nowrap}
 .sheet .donebar .ok img{width:20px;height:20px}
 .sheet .donebar .acts{display:flex;gap:16px;align-items:center;text-transform:uppercase;letter-spacing:.48px;white-space:nowrap}
+
+/* tab bar (360) */
+.tabbar{display:none}
 
 @media(max-width:1100px){:root{--side:var(--edge)}.logo{left:72px}}
 @media(max-width:760px){
@@ -147,7 +156,7 @@ body.sheet-open .sheet{transform:none;visibility:visible}
   .chip{padding:2px 7px;font-size:10px;line-height:16px;letter-spacing:.4px}
   .sort{gap:8px;padding:10px 0 18px}
   .sort button{font-size:10px;line-height:16px;letter-spacing:.4px}
-  .grid{gap:24px 8px;padding-top:0}
+  .grid{gap:24px 8px;padding-top:0;padding-bottom:calc(77px + 40px)}
   .card{gap:8px}
   .card .img{aspect-ratio:160/225.77}
   .panel,.done{display:none!important}
@@ -158,6 +167,14 @@ body.sheet-open .sheet{transform:none;visibility:visible}
   .price,.price span,.price s{font-size:11px;line-height:14px;letter-spacing:.44px}
   .info{gap:0}
   .btns{flex-direction:column;gap:4px;align-items:flex-start;justify-content:center;padding:0 4px}
+  .btns button,.btns img{width:16px;height:16px}
+  .tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:480px;margin:0 auto;padding-bottom:24px;background:var(--white);box-shadow:0 -4px 28px rgba(0,0,0,.08)}
+  .tabbar .bar{display:flex;align-items:flex-start;padding:8px 0 3px;border-top:1px solid #f5f5f5}
+  .tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 2px;font-weight:400;font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase;text-align:center;color:var(--mute)}
+  .tabbar a.on{color:var(--black)}
+  .tabbar .ti{position:relative;width:24px;height:24px}
+  .tabbar .ti img{display:block;width:24px;height:24px}
+  .tabbar .pill{position:absolute;left:50%;bottom:8px;width:138px;height:5px;margin-left:-69px;border-radius:24px;background:var(--black)}
   .grid.one{grid-template-columns:minmax(0,1fr)}
   .grid.one .card .img{aspect-ratio:328/463}
   .grid.one .card .name{font-size:12px;line-height:18px;letter-spacing:.48px}
@@ -181,7 +198,7 @@ body.sheet-open .sheet{transform:none;visibility:visible}
   <button class="burger" aria-label="Меню"><img data-src="assets/nav.svg" alt=""></button>
   <a class="mlogo" href="#" aria-label="MAAG"><img data-src="assets/logo-mobile.svg" alt="MAAG"></a>
   <div class="mtools">
-    <span><img data-src="assets/search.svg" alt="Поиск"></span>
+    <span class="srch"><img data-src="assets/search.svg" alt="Поиск"></span>
     <span><img data-src="assets/location.svg" alt="Магазины"></span>
   </div>
 </header>
@@ -209,6 +226,16 @@ body.sheet-open .sheet{transform:none;visibility:visible}
   <div class="grid" id="grid"></div>
 </main>
 
+<nav class="tabbar" aria-label="Основная навигация">
+  <div class="bar">
+    <a href="#"><span class="ti"><img src="assets/tab-home.svg" alt=""></span>Главная</a>
+    <a href="#" class="on" aria-current="page"><span class="ti"><img src="assets/tab-catalog.svg" alt=""></span>Каталог</a>
+    <a href="#"><span class="ti"><img src="assets/tab-cart.svg" alt=""><span class="badge" id="badge2" hidden aria-live="polite">0</span></span>Корзина</a>
+    <a href="#"><span class="ti"><img src="assets/tab-profile.svg" alt=""></span>Профиль</a>
+  </div>
+  <span class="pill" aria-hidden="true"></span>
+</nav>
+
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Быстрое добавление в корзину"></div>
 
@@ -217,26 +244,28 @@ body.sheet-open .sheet{transform:none;visibility:visible}
 const SIZES=['XS','S','M','L','XL','XXL','XXXL'];
 /* per-colour stock: the backend would give photo + sizes for each colour */
 /* per-colour data: the backend would give photo + sizes for each colour */
+const RED=['assets/g1.jpg','assets/g2.jpg','assets/g3.jpg','assets/g4.jpg','assets/g5.jpg'];
 const BODY=[
-  {n:'Белый',c:'#f2f2f2',img:'assets/body-white.jpg',th:'assets/t-white.jpg',out:['XS']},
-  {n:'Чёрный',c:'#1a1a1a',img:'assets/body-black.jpg',th:'assets/t-black.jpg',out:['XS','S']},
-  {n:'Красный',c:'#d9202e',img:'assets/body-red.jpg',th:'assets/t-red.jpg',out:[]}
+  {n:'Красный',c:'#cb1935',img:'assets/body-red.jpg',th:'assets/t-red.jpg',gal:RED,out:[]},
+  {n:'Белый',c:'#ffffff',img:'assets/body-white.jpg',th:'assets/t-white.jpg',out:['XS']},
+  {n:'Чёрный',c:'#000000',img:'assets/body-black.jpg',th:'assets/t-black.jpg',out:['XS','S']}
 ];
 const TITLE='Сапоги трубы фантазийные на каблуке';
 /* cards the mockup has no colour photos for: the card's own photo stands in for each colour */
-const stub=p=>[0,1,2].map(i=>({n:'Цвет '+(i+1),c:'#a29bcb',img:p,th:p,out:i===0?['XS']:[]}));
+const COLORS=['#a29bcb','#ffffff','#d3a5a5','#efe8b9','#9fb8c9','#555555'];
+const stub=p=>COLORS.map((c,i)=>({n:'Цвет '+(i+1),c,img:p,th:p,out:i===0?['XS']:[]}));
 const cards=[
-  {title:'Боди из хлопка',price:'1 999 ₽',old:'2 999 ₽',v:BODY,color:2},
-  {title:'Боди из хлопка',price:'1 999 ₽',v:BODY,color:1},
+  {title:'Боди из хлопка',price:'1 999 ₽',old:'2 999 ₽',v:BODY,color:0},
+  {title:'Боди из хлопка',price:'1 999 ₽',v:BODY,color:2},
   ...['p1','p2','p3','p4','p5','p6'].map(p=>({title:TITLE,price:'7 999 ₽',v:stub(`assets/${p}.jpg`),color:0}))
 ].map(c=>({...c,st:'idle',size:null,t:0}));
 let count=0,openIdx=-1,cols=2;
-const $=s=>document.querySelector(s),grid=$('#grid'),sheet=$('#sheet'),badge=$('#badge');
+const $=s=>document.querySelector(s),grid=$('#grid'),sheet=$('#sheet'),badges=[$('#badge'),$('#badge2')];
 const mob=()=>matchMedia('(max-width:760px)').matches;
 
-const swatches=(c,ci)=>`<div class="sw" role="radiogroup" aria-label="Цвет">${c.v.map((k,i)=>`<button role="radio" aria-checked="${i===c.color}" aria-label="${k.n}${k.out.length===SIZES.length?', нет в наличии':''}" class="${i===c.color?'on':''}${k.out.length===SIZES.length?' out':''}" data-act="color" data-i="${ci}" data-c="${i}"><img src="${k.th}" alt=""></button>`).join('')}</div>`;
+const swatches=(c,ci,flat)=>`<div class="sw" role="radiogroup" aria-label="Цвет">${c.v.map((k,i)=>`<button role="radio" aria-checked="${i===c.color}" aria-label="${k.n}${k.out.length===SIZES.length?', нет в наличии':''}" class="${i===c.color?'on':''}${k.out.length===SIZES.length?' out':''}" data-act="color" data-i="${ci}" data-c="${i}">${flat?`<i style="background:${k.c}"></i>`:`<img src="${k.th}" alt="">`}</button>`).join('')}</div>`;
 const sizes=(c,ci)=>`<div class="sz">${SIZES.map(s=>`<button data-act="size" data-i="${ci}" data-s="${s}"${c.v[c.color].out.includes(s)?' disabled aria-label="'+s+', нет в наличии"':''}>${s}</button>`).join('')}</div>`;
-const pick=(c,ci)=>`<div class="sec"><span class="lbl">Цвет</span>${swatches(c,ci)}</div><div class="sec"><span class="lbl">Размер</span>${sizes(c,ci)}</div>`;
+const pick=(c,ci,flat)=>`<div class="sec"><span class="lbl">Цвет</span>${swatches(c,ci,flat)}</div><div class="sec last"><span class="lbl">Размер</span>${sizes(c,ci)}</div><span class="rule"></span><button class="fav" data-act="fav"><img src="assets/like.svg" alt="">Добавить в избранное</button>`;
 
 const cardHtml=(c,i)=>`<article class="card" data-i="${i}" data-st="${c.st}">
   <a class="img" href="#"><img data-src="${c.v[c.color].img}" alt="">
@@ -245,9 +274,9 @@ const cardHtml=(c,i)=>`<article class="card" data-i="${i}" data-st="${c.st}">
   </a>
   <div class="info"><div class="tp">
     <div><a class="name t14" href="#">${c.title}</a><div class="price t14">${c.old?`<s>${c.old}</s><span class="sale">${c.price}</span>`:`<span>${c.price}</span>`}</div></div>
-    <div class="clr"><i></i><span class="more"></span></div>
+    <div class="clr"></div>
   </div>
-  <div class="btns"><button class="add" data-act="add" data-i="${i}" aria-label="Добавить в корзину" aria-expanded="false"><img data-src="assets/icon-add.svg" alt=""></button><button aria-label="В избранное"><img data-src="assets/like.svg" alt=""></button></div></div>
+  <div class="btns"><button class="add" data-act="add" data-i="${i}" aria-label="Добавить в корзину" aria-expanded="false"><img data-src="assets/icon-add.svg" alt=""></button></div></div>
 </article>`;
 
 function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(img=>{
@@ -258,24 +287,25 @@ function loadImgs(root){root.querySelectorAll('img[data-src]').forEach(img=>{
 function paintCard(i){
   const c=cards[i],el=grid.children[i];
   el.dataset.st=c.st;
-  el.querySelector('.clr i').style.background=c.v[c.color].c;
+  el.querySelector('.clr').innerHTML=c.v.slice(0,4).map(k=>`<i style="background:${k.c}"></i>`).join('')+(c.v.length>4?`<span>+${c.v.length-4}</span>`:'');
   const im=el.querySelector('.img>img');if(im.getAttribute('src')!==c.v[c.color].img){im.style.visibility='';im.parentElement.classList.remove('miss');im.src=c.v[c.color].img}
-  el.querySelector('.more').textContent='+'+(c.v.length-1);
   el.querySelector('.panel').innerHTML=pick(c,i);
   el.querySelector('.sz-l').textContent=c.size||'';
   el.querySelector('.add').setAttribute('aria-expanded',c.st==='picking');
 }
 function paintBadge(bump){
-  badge.hidden=!count;badge.textContent=count;
-  if(bump&&count){badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump')}
+  badges.forEach(b=>{b.hidden=!count;b.textContent=count;
+    if(bump&&count){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}})
 }
 function paintSheet(){
   const c=cards[openIdx];
   if(!c){document.body.classList.remove('sheet-open','lock');return}
-  const head=`<div class="top"><div class="thumb"><img src="${c.v[c.color].img}" alt=""></div><div class="meta"><b>${c.title}</b><span>${c.price}</span></div><button class="x" data-act="close" aria-label="Закрыть"><img src="assets/close.svg" alt=""></button></div>`;
+  const k=c.v[c.color];
+  const price=c.old?`<s>${c.old}</s><span class="sale">${c.price}</span>`:`<span>${c.price}</span>`;
+  const head=`<div class="sh-top"><b class="sh-title">${c.title}</b><div class="price">${price}</div></div><button class="x" data-act="close" aria-label="Закрыть"><img src="assets/close.svg" alt=""></button><div class="gal">${(k.gal||[k.img]).map(g=>`<img src="${g}" alt="">`).join('')}</div>`;
   sheet.innerHTML=head+(c.st==='added'
     ?`<div class="donebar"><span class="ok"><img src="assets/icon-check.svg" alt=""><span>Добавлено · ${c.size}</span></span><span class="acts"><button data-act="undo" data-i="${openIdx}">Отменить</button><a href="#" data-act="cart">В корзину</a></span></div>`
-    :pick(c,openIdx));
+    :pick(c,openIdx,true));
   document.body.classList.add('sheet-open','lock');
 }
 function close(i){
@@ -330,7 +360,7 @@ document.addEventListener('click',e=>{
   if(e.target===$('#dim'))close(openIdx);
   /* outside click closes an open desktop panel */
   if(!e.target.closest('.card'))cards.forEach((c,j)=>{if(c.st==='picking'){c.st='idle';paintCard(j)}});
-  if(e.target.closest('.img,.name,.chip,.logo,.mlogo,.ico,.sort button')===null)return;
+  if(e.target.closest('.img,.name,.chip,.logo,.mlogo,.ico,.tabbar a,.sort button')===null)return;
   if(e.target.closest('a[href="#"]'))e.preventDefault();
 });
 document.addEventListener('keydown',e=>{
