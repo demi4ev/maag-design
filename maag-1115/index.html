@@ -7,13 +7,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: MAAG как в макете Figma «1440 - collection»: белый, чёрный, Helvetica Neue Light, капслок.
+VOICE: MAAG как в макете Figma «MAAG-1115 Редизайн футера»: белый, чёрный, Helvetica Neue Light, капслок.
 IDEA: футер — последний экран; доскролл заполняет линию и открывает блок новой коллекции.
 PICTURE: карточки 692×985, баннер Creative Direction, линия прогресса 1×96.
-COLOUR and TYPE: #fff / #000 / #ccc; 10/14, 12/18, 14/20, 20/28, 68 — все Light.
-LAYOUT: поля 141px на 1440, колонки по 40px; футер 100vh, контент прижат к низу.
+COLOUR and TYPE: #fff / #000 / #ccc / #8e8e8e; 10/14, 12/18, 14/20, 24/32, 68 — Light.
+LAYOUT: поля 141px на 1440, колонки по 40px; футер 100vh; на ≤760px шапка 48px и нижнее меню 77px.
 */
-:root{color-scheme:light;--black:#000;--white:#fff;--gray:#ccc;--ph:#efefef;--side:141px;--edge:24px}
+:root{color-scheme:light;--black:#000;--white:#fff;--gray:#ccc;--mute:#8e8e8e;--ph:#efefef;--side:141px;--edge:24px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--white);color:var(--black);font-family:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;font-weight:300;overflow-x:clip}
@@ -24,11 +24,11 @@ img{display:block}
 .t10{font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase}
 .t12{font-size:12px;line-height:18px;letter-spacing:.48px;text-transform:uppercase}
 .t14{font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase}
-.t20{font-size:20px;line-height:28px;text-transform:uppercase}
+.t24{font-size:24px;line-height:32px;letter-spacing:1.2px;text-transform:uppercase}
 /* placeholder for a missing exported asset */
 .miss{background:var(--ph)}
 
-/* header */
+/* header — desktop */
 .hdr{position:sticky;top:0;z-index:5;height:94px;background:var(--white)}
 .burger{position:absolute;left:var(--edge);top:16px;width:40px;height:40px;cursor:pointer}
 .burger img{width:40px;height:40px}
@@ -40,6 +40,16 @@ img{display:block}
 .search{width:240px;height:24px;border:.5px solid var(--black);padding:0 8px;display:flex;align-items:center;font-size:12px;line-height:18px;letter-spacing:.24px}
 .ico{width:24px;height:24px}
 .ico img{width:24px;height:24px}
+
+/* header — 360 */
+.mh{display:none;position:sticky;top:0;z-index:5;height:48px;background:var(--white)}
+.mh .burger{left:8px;top:4px}
+.mh .mlogo{position:absolute;left:72px;top:11px;width:94px;height:26px}
+.mh .mlogo img{width:94px;height:26px}
+.mh .mtools{position:absolute;right:8px;top:12px;display:flex;gap:12px;align-items:center}
+.mh .mtools a{position:relative;display:block;width:24px;height:24px}
+.mh .mtools .srch img{position:absolute;left:2px;top:1.25px;width:19.484px;height:22.354px}
+.mh .mtools img{width:24px;height:24px}
 
 /* tabs */
 .tabs{display:flex;gap:4px;padding:32px var(--edge) 32px var(--side)}
@@ -55,32 +65,51 @@ img{display:block}
 .card .info{display:flex;gap:4px;align-items:flex-start}
 .card .tp{flex:1;display:flex;flex-direction:column;gap:4px}
 .card .btns{display:flex}
-.card .btns span{width:20px;height:20px}
+.card .btns span{display:block;width:20px;height:20px}
 .card .btns img{width:20px;height:20px}
 .buy{width:241px;height:48px;background:var(--black);color:var(--white);display:flex;align-items:center;justify-content:center}
 
 /* footer = last screen */
-.ft{height:100vh;height:100dvh;min-height:640px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:clamp(48px,24.7vh,200px);padding:20px var(--edge);text-align:center}
-.ft .top,.ft .bot{width:100%;max-width:692px;display:flex;flex-direction:column;align-items:center}
-.ft .top{gap:24px}
+.ft{height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:94px var(--edge) 20px;text-align:center}
+.ft>*{flex:none;width:100%}
+.ft>.sp{flex:0 1 200px;min-height:24px}
+.top{max-width:692px;display:flex;flex-direction:column;align-items:center;gap:24px}
 .prog{display:flex;flex-direction:column;align-items:center;gap:8px}
 .track{position:relative;width:1px;height:96px;background:var(--gray)}
 .fill{position:absolute;inset:0;background:var(--black);transform-origin:top;transform:scaleY(var(--p,0))}
 .pct{min-height:14px;font-variant-numeric:tabular-nums}
-.ft .bot{gap:48px;max-width:none}
-.links{display:flex;flex-direction:column;gap:16px;align-items:center}
-.links a{display:flex;gap:4px;align-items:flex-start}
-.links img{width:16px;height:16px}
-.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
-.subform{display:flex;gap:8px;align-items:center}
-.subform input{font:inherit;font-size:16px;border:0;border-bottom:.5px solid var(--black);padding:2px;width:min(240px,60vw)}
-.subform[hidden]{display:none}
+.bot{display:flex;flex-direction:column;align-items:center;gap:48px}
+
+/* subscribe: the button turns into the field in the same slot */
+.sub{display:flex;justify-content:center;height:36px}
+.sbtn{height:36px;padding:0 12px;border:.5px solid var(--black);background:var(--white);display:inline-flex;align-items:center}
+.sform{display:flex;width:min(340px,100%);height:36px;border:.5px solid var(--black)}
+.sform:focus-within{box-shadow:inset 0 0 0 .5px var(--black)}
+.sform input{flex:1;font:inherit;font-size:16px;border:0;outline:0;padding:0 12px;background:none;text-align:left}
+.sform button{width:36px}
+.sform[hidden],.sbtn[hidden]{display:none}
+.sdone{align-self:center}
+
+.links{display:flex;flex-direction:column;align-items:center;gap:16px}
+.soc{display:flex;gap:12px}
+.soc a,.soc img{width:16px;height:16px}
+
+/* «Покупателям» accordion */
+.acc{display:flex;flex-direction:column;align-items:center}
+.acc-h{display:flex;align-items:center;gap:4px;height:18px}
+.acc-h img{width:16px;height:16px;transition:transform .25s ease}
+.acc-h[aria-expanded=true] img{transform:rotate(180deg)}
+.acc-p{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.acc-p.open{grid-template-rows:1fr}
+.acc-p>div{overflow:hidden;visibility:hidden;transition:visibility 0s .25s}
+.acc-p.open>div{visibility:visible;transition-delay:0s}
+.acc-l{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:16px}
 
 /* new-in block */
 #new{display:none;padding-bottom:80px}
 body.is-new #home{display:none}
 body.is-new #new{display:flex}
-#new .sec{width:100%;padding-top:8px}
+#new .sec{width:100%;padding-top:40px}
 .credits{text-align:center;padding:0 var(--side)}
 .credits p{margin:0}
 .banner{padding:0 var(--side);width:100%}
@@ -90,22 +119,39 @@ body.is-new #new{display:flex}
 .banner h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 .lead{margin:0;text-align:center;padding:0 var(--edge)}
 
+/* tab bar (360) */
+.tabbar{display:none}
+
 @media(max-width:1100px){:root{--side:var(--edge)}.logo{left:72px}}
 @media(max-width:760px){
   :root{--edge:16px}
-  .search{display:none}
-  .logo{left:50%;transform:translateX(-50%);top:30px;width:116px;height:32px}.logo img{width:116px;height:32px}.logo .txt{font-size:36px;line-height:32px}
-  .hdr{height:80px}.tabs{padding:16px var(--edge)}
-  .row{gap:12px}.sec{gap:28px}
-  .card .t14{font-size:12px;line-height:18px}
+  .hdr{display:none}.mh{display:block}
+  .tabs{padding:16px var(--edge)}
+  .chip{padding:2px 7px;font-size:10px;line-height:16px;letter-spacing:.4px}
+  .sec{gap:16px}
+  .row{gap:16px;padding:0 var(--edge)}
+  .card .img{aspect-ratio:156/208}
+  .card .t14{font-size:10px;line-height:14px;letter-spacing:.4px}
+  .card .tp span{color:var(--mute)}
+  .card .btns button:first-child{display:none}
+  .card .btns span,.card .btns img{width:16px;height:16px}
+  .buy{width:calc(100% - 2*var(--edge))}
+  .ft{padding:80px var(--edge) 96px;justify-content:flex-start}
+  .ft>.sp{flex:1 1 24px}
+  #new{padding-bottom:calc(77px + 40px)}
+  .tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:480px;margin:0 auto;padding-bottom:24px;background:var(--white);box-shadow:0 -4px 28px rgba(0,0,0,.08)}
+  .tabbar .bar{display:flex;align-items:flex-start;padding:8px 0 3px;border-top:1px solid #f5f5f5}
+  .tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 2px;font-weight:400;font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase;text-align:center;color:var(--mute)}
+  .tabbar a.on{color:var(--black)}
+  .tabbar .ti{display:block;width:24px;height:24px}
+  .tabbar .ti img{width:24px;height:24px}
 }
-@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
 
 ::view-transition-old(root){animation:out .5s cubic-bezier(.4,0,.2,1) both}
 ::view-transition-new(root){animation:in .5s cubic-bezier(.4,0,.2,1) both}
 @keyframes out{to{opacity:0;transform:translateY(-60px)}}
 @keyframes in{from{opacity:0;transform:translateY(60px)}}
-@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.acc-p,.acc-h img{transition:none}}
 </style>
 </head>
 <body>
@@ -119,6 +165,14 @@ body.is-new #new{display:flex}
     <a class="ico" href="#" aria-label="Корзина"><img data-src="assets/cart.svg" alt=""></a>
   </div>
 </header>
+<header class="mh">
+  <button class="burger" aria-label="Меню"><img data-src="assets/nav.svg" alt=""></button>
+  <a class="mlogo" href="#" id="mlogo" aria-label="MAAG"><img data-src="assets/logo-mobile.svg" alt="MAAG"></a>
+  <div class="mtools">
+    <a class="srch" href="#" aria-label="Поиск"><img data-src="assets/search.svg" alt=""></a>
+    <a href="#" aria-label="Магазины"><img data-src="assets/location.svg" alt=""></a>
+  </div>
+</header>
 
 <main id="home">
   <nav class="tabs t12"><a class="chip" href="#">Эдиториал</a><a class="chip on" href="#">Collection</a></nav>
@@ -129,24 +183,32 @@ body.is-new #new{display:flex}
 
   <footer class="ft">
     <div class="top">
-      <a class="t20" href="#new" id="goLink">Новинки</a>
+      <a class="t24" href="#new" id="goLink">Новинки</a>
       <div class="prog">
         <span class="t10" id="hint">Скрольте вниз</span>
         <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
         <span class="t10 pct" id="pct" aria-hidden="true"></span>
       </div>
     </div>
+    <div class="sp" aria-hidden="true"></div>
     <div class="bot">
-      <button class="t12" id="subBtn" aria-expanded="false">Подписаться на новости</button>
-      <form class="subform t12" id="subForm" hidden><input type="email" placeholder="E-mail" aria-label="E-mail" required><button>→</button></form>
-      <nav class="links t12">
+      <div class="sub t12">
+        <button class="sbtn" id="subBtn" type="button">Подписаться на новости</button>
+        <form class="sform" id="subForm" hidden><input type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><button aria-label="Подписаться">→</button></form>
+      </div>
+      <nav class="links t12" aria-label="Компания">
         <a href="#">О нас</a><a href="#">Магазины</a><a href="#">Карьера</a>
-        <a href="#">ВКонтакте<img data-src="assets/arrow.svg" alt=""></a>
-        <a href="#">Телеграм<img data-src="assets/arrow.svg" alt=""></a>
       </nav>
-      <nav class="legal t10">
-        <a href="#">Покупателям</a><a href="#">Условия использования подарочных карт</a><a href="#">Политика конфиденциальности</a><a href="#">Политика cookie</a>
-      </nav>
+      <div class="soc">
+        <a href="#" aria-label="ВКонтакте"><img data-src="assets/vk.svg" alt=""></a>
+        <a href="#" aria-label="Телеграм"><img data-src="assets/tg.svg" alt=""></a>
+      </div>
+      <div class="acc">
+        <button class="acc-h t12" id="accBtn" type="button" aria-expanded="false" aria-controls="accPanel">Покупателям<img data-src="assets/chevron.svg" alt=""></button>
+        <div class="acc-p" id="accPanel"><div><nav class="acc-l t10" aria-label="Покупателям">
+          <a href="#">Условия использования подарочных карт</a><a href="#">Политика конфиденциальности</a><a href="#">Политика cookie</a>
+        </nav></div></div>
+      </div>
     </div>
   </footer>
 </main>
@@ -161,6 +223,15 @@ body.is-new #new{display:flex}
   </section>
 </main>
 
+<nav class="tabbar" aria-label="Основная навигация">
+  <div class="bar">
+    <a href="#"><span class="ti"><img data-src="assets/tab-home.svg" alt=""></span>Главная</a>
+    <a href="#"><span class="ti"><img data-src="assets/tab-catalog.svg" alt=""></span>Каталог</a>
+    <a href="#"><span class="ti"><img data-src="assets/tab-cart.svg" alt=""></span>Корзина</a>
+    <a href="#" class="on" aria-current="page"><span class="ti"><img data-src="assets/profile.svg" alt=""></span>Профиль</a>
+  </div>
+</nav>
+
 <script>
 {
 const cards=[['assets/card1.png','Сапоги трубы фантазийные на каблуке','7 999 ₽'],['assets/card2.png','Сапоги трубы фантазийные на каблуке','7 999 ₽']];
@@ -169,7 +240,7 @@ document.querySelectorAll('[data-cards]').forEach(r=>r.innerHTML=cards.map(cardH
 
 /* assets: load, mark the slot grey if the exported file is not there yet */
 document.querySelectorAll('img[data-src]').forEach(img=>{
-  const slot=img.closest('.logo,.img,.banner div,.ico,.btns span')||img;
+  const slot=img.closest('.logo,.mlogo,.img,.banner div,.ico,.btns span,.ti,.soc a,.srch')||img;
   img.onerror=()=>{slot.classList.add('miss');img.style.visibility='hidden'};
   img.src=img.dataset.src;
 });
@@ -204,18 +275,23 @@ if(!reduce){
   },{passive:false});
   addEventListener('touchend',()=>{y0=null;if(acc>0&&!locked)decay()});
   addEventListener('keydown',e=>{
-    if(locked||!atBottom()||e.target.closest('input'))return;
+    if(locked||!atBottom()||e.target.closest('input,button'))return;
     if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();push(threshold()/4)}
   });
 }
 document.getElementById('goLink').addEventListener('click',e=>{e.preventDefault();go()});
-document.getElementById('logo').addEventListener('click',e=>{e.preventDefault();if(isNew())home();else scrollTo({top:0,behavior:'smooth'})});
+for(const id of ['logo','mlogo'])document.getElementById(id).addEventListener('click',e=>{e.preventDefault();if(isNew())home();else scrollTo({top:0,behavior:'smooth'})});
 addEventListener('popstate',()=>swap(location.hash==='#new'));
 if(location.hash==='#new')show(true);
 
+/* subscribe */
 const subBtn=document.getElementById('subBtn'),subForm=document.getElementById('subForm');
-subBtn.addEventListener('click',()=>{subForm.hidden=!subForm.hidden;subBtn.setAttribute('aria-expanded',!subForm.hidden);if(!subForm.hidden)subForm.querySelector('input').focus()});
-subForm.addEventListener('submit',e=>{e.preventDefault();subForm.textContent='Спасибо, вы подписаны'});
+subBtn.addEventListener('click',()=>{subBtn.hidden=true;subForm.hidden=false;subForm.querySelector('input').focus()});
+subForm.addEventListener('submit',e=>{e.preventDefault();subForm.replaceWith(Object.assign(document.createElement('span'),{className:'sdone',textContent:'Спасибо, вы подписаны'}))});
+
+/* «Покупателям» */
+const accBtn=document.getElementById('accBtn'),accPanel=document.getElementById('accPanel');
+accBtn.addEventListener('click',()=>{const o=accPanel.classList.toggle('open');accBtn.setAttribute('aria-expanded',o)});
 render();
 }
 </script>

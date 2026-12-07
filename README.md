@@ -17,7 +17,11 @@ Open `maag-1115/index.html` in a browser, no build step.
   - «+» on a card opens colour + size: a panel over the lower edge of the photo on desktop, a dimmed bottom sheet on ≤760px; tapping a size adds the item at once, «Отменить» undoes it, the header cart badge counts
   - Esc / outside click / ✕ close the picker; the second icon in the 360 header switches to one column
   - Colour is picked by photo thumbnails (52×70); the card photo follows the chosen colour. Per-colour photos and stock are stubbed in the script (`BODY`, `stub`)
-- `maag-1115/` — MAAG collection page with footer overscroll
+- `maag-1115/` — MAAG collection page with footer overscroll (1440 / 360, Figma «MAAG-1115 Редизайн футера»)
+  - Footer: «Новинки» + progress line, bordered «Подписаться на новости» (turns into the e-mail field in place), О нас / Магазины / Карьера, VK / Telegram, «Покупателям» accordion with the legal links
+  - ≤760px: 48px header (burger, logo, search, location), two-column cards, bottom tab bar (Главная / Каталог / Корзина / Профиль)
+  - Header icons (location, profile, bookmark) are redrawn as plain 1px strokes: the Figma export draws them through a mask with a doubled stroke, which renders heavier in some browsers
+  - Chevron is borrowed from `ecru-173`; tab bar, search and mobile logo icons from `maag-1110`
 - `ecru-173/` — ECRU, доработка анимации зума при наведении (ссылка `/ecru-173/`)
   - Вкладки «Главная» / «PLP» в плавающей панели внизу; варианты hover переключаются кнопками, длительность и кривая регулируются
   - Главная: вёрстка по Figma «ECRU» (1440 / 768 / 360), 4 плитки категорий, варианты hover + «Сейчас» для сравнения: засветление остальных (как на Bershka), мягкий зум 1.08 (медленно, ease-out), блюр остальных (матовое стекло)
