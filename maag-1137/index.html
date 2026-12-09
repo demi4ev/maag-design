@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAAG-1137 — единый чекаут без регистрации</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: MAAG как в макете Figma «1440 - checkout» / «360 - checkout»: белые блоки на #f7f7f7, чёрный, Helvetica Neue Light, капслок.
+IDEA: никакой отдельной регистрации. Телефон + код из СМС идентифицируют покупателя прямо в «Данных получателя».
+      Известному клиенту подтягиваются имя, фамилия, email; новому — те же поля появляются на месте, плюс два согласия.
+PICTURE: колонка 458 (десктоп) / на всю ширину (≤760), блоки по 24 / 16 отступа, зазор между блоками 8.
+COLOUR and TYPE: #fff / #000 / #ccc / #8e8e8e / #727272 / red; 11/14, 12/18, 14/20, 24/32 — Light, заголовки блоков Bold 14.
+*/
+:root{color-scheme:light;--black:#000;--white:#fff;--bg:#f7f7f7;--gray:#ccc;--mute:#8e8e8e;--mute2:#727272;--red:#f00}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--black);font-family:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;font-weight:300;font-size:14px;line-height:20px;letter-spacing:.56px;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;letter-spacing:inherit}
+img{display:block}
+p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:1px solid var(--black);outline-offset:3px}
+b,.bold{font-weight:700}
+.caps{text-transform:uppercase}
+
+/* header */
+.hdr{position:relative;height:82px;background:var(--white)}
+.hdr .logo{position:absolute;left:calc(50% + .5px);top:16px;width:179px;height:50px;transform:translateX(-50%)}
+.hdr .logo img{width:179px;height:50px}
+.hdr .logo .m{display:none}
+.hdr .back{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;font-size:12px;line-height:18px;letter-spacing:.48px;text-transform:uppercase;color:var(--mute2)}
+.hdr .back img{width:16px;height:16px}
+
+/* page */
+.page{width:458px;margin:0 auto;padding:40px 0 80px;display:flex;flex-direction:column;gap:40px;align-items:center}
+h1{margin:0;width:100%;text-align:center;font-weight:300;font-size:24px;line-height:32px;letter-spacing:1.2px;text-transform:uppercase}
+.stack{width:100%;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--white);padding:24px;display:flex;flex-direction:column;gap:16px;overflow:clip}
+h2{margin:0;font-weight:700;font-size:14px;line-height:20px;letter-spacing:.28px;text-transform:uppercase}
+.col{display:flex;flex-direction:column;gap:16px;width:100%}
+body[data-step=form] .col{gap:0}
+body[data-known=true] #rcpt{padding-bottom:8px}
+
+/* input (input / input-master) */
+.field{display:flex;flex-direction:column}
+.field .box{border-bottom:.5px solid var(--black);padding-bottom:10px;display:flex;flex-direction:column;gap:4px}
+.field label{display:block;font-size:11px;line-height:14px;letter-spacing:.44px;text-transform:uppercase;opacity:0}
+.field.on label,.field.keep label{opacity:1}
+.field input{display:block;width:100%;border:0;padding:0;margin:0;background:none;border-radius:0;font:inherit;font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase;color:var(--black);outline:0}
+.field input::placeholder{color:var(--mute);opacity:1}
+.field input:read-only{cursor:default}
+.field .help{min-height:22px;padding:2px 0 6px;display:flex;align-items:center;font-size:12px;line-height:14px;letter-spacing:.24px;color:var(--red)}
+.field:focus-within .box{border-bottom-width:1px;padding-bottom:9.5px}
+.field.code .box{padding-top:6px}
+.field.code input{font-size:24px;line-height:32px;letter-spacing:1.2px;text-align:center;color:var(--black)}
+.field.code input::placeholder{color:var(--mute)}
+.field.code input:disabled{color:var(--mute)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;height:48px;padding:11px 12px;width:100%;background:var(--black);color:var(--white);font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase;white-space:nowrap}
+.btn[disabled]{background:var(--gray);color:var(--mute);cursor:default}
+.btn.sm{height:36px;width:auto;background:var(--white);color:var(--black);border:.5px solid var(--black);font-size:12px;line-height:18px;letter-spacing:.48px}
+.legal12{font-size:12px;line-height:18px;letter-spacing:.24px;color:var(--mute);text-align:center}
+.legal12 a,.legal14 a,.legal14 .u{text-decoration:underline;text-underline-position:from-font}
+.timer{text-align:center;font-size:12px;line-height:18px;letter-spacing:.24px;color:var(--mute)}
+.timer button{text-decoration:underline;text-underline-position:from-font;color:var(--black)}
+.timer.err{color:var(--red)}
+
+/* consents + checkbox */
+.consents{display:flex;flex-direction:column;gap:8px;overflow:clip;width:100%}
+.consent{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left}
+.cb{flex:none;position:relative;width:20px;height:20px;display:block}
+.cb::before{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border:.5px solid var(--black)}
+.cb::after{content:"";position:absolute;left:5px;top:5px;width:10px;height:10px;background:var(--black);display:none}
+.consent[aria-checked=true] .cb::after{display:block}
+.consent .tx{flex:1;padding:1px 0;font-size:12px;line-height:18px;letter-spacing:.24px}
+.consent a{text-decoration:underline;text-underline-position:from-font}
+.cerr{font-size:14px;line-height:20px;letter-spacing:0;color:var(--red);width:100%}
+
+/* pickup */
+.dimmable{transition:opacity .2s}
+body[data-verified=false] .dimmable{opacity:.4;pointer-events:none}
+.map{position:relative;height:200px;overflow:clip;width:100%}
+.map .img{position:absolute;left:-130.53px;top:0;width:589.775px;height:360.352px;object-fit:cover}
+.map .pin{position:absolute;width:16.016px;height:22.422px}
+.map .blur{position:absolute;inset:0;backdrop-filter:blur(4.4px);-webkit-backdrop-filter:blur(4.4px);background:rgba(0,0,0,.1)}
+.map .btn{position:absolute;left:calc(50% - 1.5px);top:50%;transform:translate(-50%,-50%);width:auto;padding:11px 24px}
+.store{display:flex;flex-direction:column;gap:8px;align-items:flex-start;width:100%}
+.store p{text-transform:uppercase}
+.items{display:flex;flex-wrap:wrap;gap:8px 2px;align-items:center;align-content:center;width:100%}
+.item{width:101px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.item .ph{width:100%;height:142px;overflow:clip}
+.item img{width:100%;height:100%;object-fit:cover}
+.item span{width:100%;text-align:center;font-size:12px;line-height:18px;letter-spacing:.48px;text-transform:uppercase}
+
+/* total */
+#total{gap:13px}
+.sum{display:flex;flex-direction:column;gap:24px;width:100%;overflow:clip}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+.row .caps{letter-spacing:.56px}
+.row.sale span:last-child{color:var(--red);letter-spacing:0}
+.row .n{letter-spacing:0}
+.row.tot{font-weight:700;letter-spacing:.28px;text-transform:uppercase}
+.rule{display:block;width:100%;height:.5px}
+.legal14{text-align:center;color:var(--mute);letter-spacing:0}
+
+/* mobile */
+@media (max-width:760px){
+  .hdr{height:48px}
+  .hdr .logo{left:calc(50% - 1px);top:11px;width:94px;height:26px}
+  .hdr .logo img{width:94px;height:26px}
+  .hdr .logo .d{display:none}.hdr .logo .m{display:block}
+  .hdr .back{left:8px}
+  .hdr .back span{display:none}
+  .page{width:100%;padding:24px 0 0;gap:24px}
+  .card{padding:24px 16px}
+  #total{gap:16px;padding-bottom:56px}
+  body[data-known=true] #rcpt{padding-bottom:8px}
+  .item{width:108px}
+  .item .ph{height:152px}
+  .legal14{font-size:12px;line-height:18px;letter-spacing:.24px}
+  .items{gap:8px 2px}
+}
+
+/* demo bar (not part of the design) */
+.demo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:20;max-width:calc(100vw - 16px);background:var(--white);border:.5px solid var(--black);padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;font-size:11px;line-height:14px;letter-spacing:.44px;text-transform:uppercase}
+.demo .lbl{color:var(--mute)}
+.demo button{padding:2px 0;border-bottom:1px solid transparent}
+.demo button:hover,.demo button.on{border-bottom-color:var(--black)}
+.demo .hint{width:100%;text-align:center;color:var(--mute);text-transform:none;letter-spacing:.2px}
+@media (max-width:760px){.demo{bottom:8px}.page{padding-bottom:132px}}
+
+/* order done */
+.done{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.done .bx{background:var(--white);width:100%;max-width:458px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.done h3{margin:0;font-weight:300;font-size:24px;line-height:32px;letter-spacing:1.2px;text-transform:uppercase}
+</style>
+</head>
+<body data-step="phone" data-known="false" data-verified="false">
+
+<header class="hdr">
+  <a class="back" href="#" aria-label="В корзину"><img src="assets/chevron.svg" alt="" width="16" height="16"><span>в корзину</span></a>
+  <a class="logo" href="#" aria-label="MAAG"><img class="d" src="assets/logo.svg" alt="MAAG" width="179" height="50"><img class="m" src="assets/logo-m.svg" alt="MAAG" width="94" height="26"></a>
+</header>
+
+<main class="page">
+  <h1>оформление заказа</h1>
+  <div class="stack">
+
+    <section class="card" id="rcpt" aria-labelledby="h-rcpt">
+      <h2 id="h-rcpt">Данные получателя</h2>
+      <div class="col">
+        <div class="field keep" id="fPhone">
+          <div class="box">
+            <label for="phone">Номер телефона</label>
+            <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" value="+7 (953) 240-02-32">
+          </div>
+          <div class="help" id="phoneHelp"></div>
+        </div>
+
+        <div id="getWrap" class="col">
+          <button class="btn" id="getCode" type="button">Получить код</button>
+          <p class="legal12">Нажимая кнопку «Получить код», Вы подтверждаете, что ознакомлены с <a href="https://maag-fashion.com/upload/docs/privacy_policy_ru.pdf" target="_blank" rel="noopener">Политикой конфиденциальности</a></p>
+        </div>
+
+        <div id="codeBox" class="col" hidden>
+          <div class="field code" id="fCode">
+            <div class="box"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="X X X X" aria-label="Код из СМС"></div>
+            <div class="help" id="codeHelp"></div>
+          </div>
+          <p class="timer" id="timer"></p>
+        </div>
+
+        <div id="formBox" hidden>
+          <div class="field" id="fName"><div class="box"><label for="name">Имя</label><input id="name" type="text" autocomplete="given-name" placeholder="Имя"></div><div class="help"></div></div>
+          <div class="field" id="fSur"><div class="box"><label for="sur">Фамилия</label><input id="sur" type="text" autocomplete="family-name" placeholder="Фамилия"></div><div class="help"></div></div>
+          <div class="field" id="fMail"><div class="box"><label for="mail">Email</label><input id="mail" type="email" autocomplete="email" placeholder="Email"></div><div class="help"></div></div>
+        </div>
+      </div>
+
+      <div class="consents" id="consents" hidden>
+        <button type="button" class="consent" id="c1" role="checkbox" aria-checked="false"><span class="cb"></span><span class="tx">Я даю согласие на обработку персональных данных согласно <a href="https://maag-fashion.com/upload/docs/privacy_policy_ru.pdf" target="_blank" rel="noopener">Политике в отношении обработки персональных данных</a></span></button>
+        <button type="button" class="consent" id="c2" role="checkbox" aria-checked="false"><span class="cb"></span><span class="tx">Я даю согласие на получение информации рекламного характера, в том числе маркетинговых рассылок</span></button>
+        <p class="cerr" id="cErr" hidden>Необходимо согласие на обработку персональных данных</p>
+      </div>
+    </section>
+
+    <section class="card" id="pickup" aria-labelledby="h-pick">
+      <h2 id="h-pick" class="dimmable">самовывоз из магазина</h2>
+
+      <div class="map dimmable" id="map">
+        <img class="img" src="assets/map.png" alt="">
+        <img class="pin" style="left:233.43px;top:151.35px" src="assets/pin.svg" alt="">
+        <img class="pin" style="left:279.07px;top:67.27px" src="assets/pin.svg" alt="">
+        <img class="pin" style="left:156.55px;top:49.65px" src="assets/pin.svg" alt="">
+        <img class="pin" style="left:105.3px;top:107.71px" src="assets/pin.svg" alt="">
+        <img class="pin" style="left:282.28px;top:212.21px" src="assets/pin.svg" alt="">
+        <div class="blur"></div>
+        <button class="btn" id="pickStore" type="button">выбрать магазин</button>
+      </div>
+
+      <div class="store" id="store" hidden>
+        <p>Авиапарк</p>
+        <p>Москва, Ходынский б-р, д. 4<br>Пн-Вт — 10:00 - 22:00<br>Пт-Сб — 10:00 - 23:00</p>
+        <button class="btn sm" id="changeStore" type="button">изменить магазин</button>
+      </div>
+
+      <div class="items dimmable">
+        <div class="item"><div class="ph"><img src="assets/p44.jpg" alt=""></div><span>44 ru</span></div>
+        <div class="item"><div class="ph"><img src="assets/p2xl.jpg" alt=""></div><span>2xl</span></div>
+        <div class="item"><div class="ph"><img src="assets/p2xl.jpg" alt=""></div><span>XL</span></div>
+        <div class="item"><div class="ph"><img src="assets/p-one.jpg" alt=""></div><span>one size</span></div>
+        <div class="item"><div class="ph"><img src="assets/p52.jpg" alt=""></div><span>52 ru</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="total" aria-labelledby="h-total">
+      <h2 id="h-total">5 товаров</h2>
+      <p class="caps">Ваш заказ будет готов к получению в магазине в течение 1-2 дней в часы его работы.</p>
+      <div class="sum">
+        <div class="rows">
+          <div class="row"><span class="caps">Стоимость</span><span class="n">14 459 ₽</span></div>
+          <div class="row sale"><span class="caps">Скидка</span><span>–1 280 ₽</span></div>
+          <img class="rule" src="assets/line-d.svg" alt="">
+          <div class="row tot"><span>Итого</span><span>14 459 ₽</span></div>
+        </div>
+        <button class="btn" id="order" type="button" disabled>Оформить заказ</button>
+        <p class="legal14">Нажимая кнопку «Оформить заказ» Вы подтверждаете, что ознакомлены с <span class="u">Условиями покупки</span></p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="demo" id="demo" role="group" aria-label="Состояния прототипа">
+  <span class="lbl">Состояние</span>
+  <button type="button" data-s="phone">Телефон</button>
+  <button type="button" data-s="code">Код из СМС</button>
+  <button type="button" data-s="new">Новый клиент</button>
+  <button type="button" data-s="newfilled">Всё заполнено</button>
+  <button type="button" data-s="known">Клиент найден</button>
+  <button type="button" data-s="blocked">Номер заблокирован</button>
+  <button type="button" data-s="exhausted">Попытки исчерпаны</button>
+  <button type="button" data-s="errors">Ошибки формы</button>
+  <span class="hint">Код из СМС: 1234. Номер +7 (953) 240-02-32 есть в базе, +7 (900) 000-00-00 заблокирован, любой другой — новый клиент.</span>
+</div>
+
+<div class="done" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneT">
+  <div class="bx">
+    <h3 id="doneT">Заказ принят</h3>
+    <p class="caps" id="doneTx"></p>
+    <button class="btn" id="doneClose" type="button">Закрыть</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var B=document.body;
+  var KNOWN='9532400232',BLOCKED='9000000000',CODE='1234',MAXREQ=3;
+  var S={step:'phone',known:false,verified:false,store:false,c1:false,c2:false,req:0,t:57,tm:null,exhausted:false,blocked:false,errs:{},cerr:false};
+  var phone=$('#phone'),code=$('#code'),name=$('#name'),sur=$('#sur'),mail=$('#mail');
+
+  function digits(v){var d=String(v).replace(/\D/g,'');if(/^[78]/.test(d))d=d.slice(1);return d.slice(0,10)}
+  function fmt(d){
+    var s='+7';if(!d)return '';
+    s+=' ('+d.slice(0,3);if(d.length>=3)s+=')';
+    if(d.length>3)s+=' '+d.slice(3,6);
+    if(d.length>6)s+='-'+d.slice(6,8);
+    if(d.length>8)s+='-'+d.slice(8,10);
+    return s;
+  }
+  var NAMERE=/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s'\-]+$/,MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function setHelp(id,msg){var f=$(id);f.querySelector('.help').textContent=msg||''}
+  function sync(f,inp){f.classList.toggle('on',!!inp.value.trim())}
+
+  function tick(){
+    clearInterval(S.tm);
+    S.tm=setInterval(function(){if(S.t>0){S.t--;renderTimer()}else clearInterval(S.tm)},1000);
+  }
+  function renderTimer(){
+    var el=$('#timer');el.className='timer';
+    if(S.exhausted){el.className='timer err';el.innerHTML='Попытки запроса кода исчерпаны.<br>Возвращайтесь к нам через 24 часа';return}
+    if(S.t>0){var s=S.t;el.textContent='Получить новый код через 0:'+(s<10?'0':'')+s}
+    else{el.innerHTML='<button type="button" id="resend">Получить новый код</button>'}
+  }
+
+  function valid(){
+    return S.verified&&S.store&&!!name.value.trim()&&!!sur.value.trim()&&!!mail.value.trim();
+  }
+
+  function render(){
+    B.dataset.step=S.step;B.dataset.known=String(S.known);B.dataset.verified=String(S.verified);
+    $('#getWrap').hidden=S.step!=='phone';
+    $('#codeBox').hidden=S.step!=='code';
+    $('#formBox').hidden=S.step!=='form';
+    $('#consents').hidden=!(S.step==='form'&&!S.known);
+    phone.readOnly=S.verified;
+    code.disabled=S.exhausted;
+    var d=digits(phone.value);
+    $('#getCode').disabled=d.length<10||S.blocked;
+    setHelp('#fPhone',S.blocked?'Ваш аккаунт был заблокирован. Вы можете повторно зарегистрироваться под другим номером тел.':'');
+    renderTimer();
+    var st=S.store;
+    $('#map').hidden=st;$('#store').hidden=!st;
+    [].forEach.call(document.querySelectorAll('.consent'),function(c){c.setAttribute('aria-checked',String(c.id==='c1'?S.c1:S.c2))});
+    $('#cErr').hidden=!S.cerr;
+    $('#order').disabled=!valid();
+    [['#fName',name,'name'],['#fSur',sur,'sur'],['#fMail',mail,'mail']].forEach(function(a){sync($(a[0]),a[1]);setHelp(a[0],S.errs[a[2]]||'')});
+    sync($('#fPhone'),phone);
+    [].forEach.call(document.querySelectorAll('#demo [data-s]'),function(b){b.classList.toggle('on',b.dataset.s===S.cur)});
+  }
+
+  function fill(n,s,m){name.value=n;sur.value=s;mail.value=m}
+
+  function reset(){
+    clearInterval(S.tm);
+    S.step='phone';S.known=false;S.verified=false;S.store=false;S.c1=false;S.c2=false;S.req=0;S.t=57;S.exhausted=false;S.blocked=false;S.errs={};S.cerr=false;
+    code.value='';setHelp('#fCode','');fill('','','');
+  }
+
+  var states={
+    phone:function(){reset();phone.value='+7 (953) 240-02-32'},
+    code:function(){reset();phone.value='+7 (953) 240-02-32';S.step='code';S.req=1;S.t=57;tick()},
+    'new':function(){reset();phone.value='+7 (953) 240-02-32';S.step='form';S.verified=true},
+    newfilled:function(){reset();phone.value='+7 (953) 240-02-32';S.step='form';S.verified=true;S.c1=true;S.store=true;fill('Василиса','Ярославина','vasilisa@gmail.com')},
+    known:function(){reset();phone.value='+7 (953) 240-02-32';S.step='form';S.verified=true;S.known=true;S.store=true;fill('Василиса','Ярославина','vasilisa@gmail.com')},
+    blocked:function(){reset();phone.value='+7 (900) 000-00-00';S.blocked=true},
+    exhausted:function(){reset();phone.value='+7 (953) 240-02-32';S.step='code';S.req=MAXREQ+1;S.exhausted=true},
+    errors:function(){reset();phone.value='+7 (953) 240-02-32';S.step='form';S.verified=true;fill('№12312','','');S.errs={name:'Неверный формат. Заполните корректно'};S.cerr=true}
+  };
+  function setState(k,focus){S.cur=k;states[k]();render();if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)}
+
+  phone.addEventListener('input',function(){
+    var d=digits(phone.value);phone.value=fmt(d);
+    S.blocked=(d===BLOCKED);
+    if(S.step==='code'){S.step='phone';clearInterval(S.tm);code.value='';setHelp('#fCode','');S.exhausted=false;S.req=0}
+    S.cur=null;render();
+  });
+  $('#getCode').addEventListener('click',function(){
+    if($('#getCode').disabled)return;
+    S.step='code';S.req=1;S.t=57;S.cur=null;tick();render();code.value='';code.focus();
+  });
+  document.addEventListener('click',function(e){
+    if(e.target.id==='resend'){
+      S.req++;
+      if(S.req>MAXREQ){S.exhausted=true;clearInterval(S.tm)}else{S.t=57;tick()}
+      code.value='';setHelp('#fCode','');render();
+    }
+  });
+  code.addEventListener('input',function(){
+    var d=code.value.replace(/\D/g,'').slice(0,4);
+    code.value=d.split('').join(' ');
+    setHelp('#fCode','');
+    if(d.length===4){
+      if(d===CODE){
+        clearInterval(S.tm);S.verified=true;S.step='form';
+        S.known=(digits(phone.value)===KNOWN);
+        if(S.known){S.store=true;fill('Василиса','Ярославина','vasilisa@gmail.com')}
+        S.cur=null;render();
+        if(!S.known)name.focus();
+      }else{setHelp('#fCode','Неверный код. Попробуйте ещё раз')}
+    }
+  });
+  [[name,'name'],[sur,'sur']].forEach(function(a){
+    a[0].addEventListener('input',function(){delete S.errs[a[1]];S.cur=null;render()});
+    a[0].addEventListener('blur',function(){var v=a[0].value.trim();if(v&&!NAMERE.test(v)){S.errs[a[1]]='Неверный формат. Заполните корректно';render()}});
+  });
+  mail.addEventListener('input',function(){delete S.errs.mail;S.cur=null;render()});
+  mail.addEventListener('blur',function(){var v=mail.value.trim();if(v&&!MAILRE.test(v)){S.errs.mail='Неверный формат. Заполните корректно';render()}});
+  [].forEach.call(document.querySelectorAll('.consent'),function(c){
+    c.addEventListener('click',function(e){
+      if(e.target.closest('a'))return;
+      if(c.id==='c1'){S.c1=!S.c1;if(S.c1)S.cerr=false}else S.c2=!S.c2;
+      S.cur=null;render();
+    });
+  });
+  $('#pickStore').addEventListener('click',function(){S.store=true;S.cur=null;render()});
+  $('#changeStore').addEventListener('click',function(){S.store=false;S.cur=null;render()});
+  $('#order').addEventListener('click',function(){
+    if(!valid())return;
+    var bad=false;
+    [[name,'name'],[sur,'sur']].forEach(function(a){if(!NAMERE.test(a[0].value.trim())){S.errs[a[1]]='Неверный формат. Заполните корректно';bad=true}});
+    if(!MAILRE.test(mail.value.trim())){S.errs.mail='Неверный формат. Заполните корректно';bad=true}
+    if(!S.known&&!S.c1){S.cerr=true;bad=true}
+    if(bad){render();return}
+    $('#doneTx').textContent='Магазин «Авиапарк», заказ будет готов в течение 1-2 дней.'+(S.known?'':' Мы отправили письмо на '+mail.value.trim()+'. Подтвердите адрес по ссылке в письме.');
+    $('#done').hidden=false;B.classList.add('lock');$('#doneClose').focus();
+  });
+  $('#doneClose').addEventListener('click',function(){$('#done').hidden=true;B.classList.remove('lock')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#done').hidden)$('#doneClose').click()});
+  [].forEach.call(document.querySelectorAll('#demo [data-s]'),function(b){b.addEventListener('click',function(){setState(b.dataset.s)})});
+
+  var h=location.hash.slice(1);
+  setState(states[h]?h:'phone');
+  window.addEventListener('hashchange',function(){var k=location.hash.slice(1);if(states[k]&&k!==S.cur)setState(k)});
+})();
+</script>
+</body>
+</html>
