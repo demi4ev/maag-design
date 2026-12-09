@@ -1,0 +1,25 @@
+/* Меню переключения состояний прототипа (Figma «MAAG» → system-menu).
+   Десктоп: панель закреплена внизу по центру. ≤760px: кнопка «Меню» справа внизу, панель раскрывается над ней. */
+.stm,:where(.stm) *{box-sizing:border-box;margin:0;letter-spacing:0;text-transform:none}
+.stm{position:fixed;z-index:1000;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;font:400 14px/20px "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;text-align:left}
+.stm :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.sm-panel{pointer-events:auto;width:max-content;max-width:826px;background:#242424;border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:16px}
+.sm-toggle{display:none;pointer-events:auto;background:#242424;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.sm-group{display:flex;flex-direction:column;gap:6px;width:100%}
+.sm-label,.sm-note{font-size:12px;line-height:18px;opacity:.5}
+.sm-chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sm-chip{padding:3px 8px;border-radius:6px;background:#383838;color:#fff;white-space:nowrap}
+.sm-chip:hover{background:#444}
+.sm-chip.on{background:#fff;color:#000}
+.sm-extra{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font-size:12px;line-height:18px}
+.sm-extra label{display:flex;gap:8px;align-items:center;color:rgba(255,255,255,.5)}
+.sm-extra b{color:#fff;font-weight:400}
+.sm-extra select{font:inherit;font-size:14px;line-height:20px;background:#383838;color:#fff;border:0;border-radius:6px;padding:3px 8px}
+.sm-extra input[type=range]{accent-color:#fff}
+.stm :focus-visible{outline:1px solid #fff;outline-offset:2px}
+@media (max-width:760px){
+  .stm{left:auto;right:16px;flex-direction:column;align-items:flex-end;gap:5px}
+  .sm-toggle{display:block}
+  .sm-panel{display:none;width:min(328px,calc(100vw - 32px));padding:8px 12px}
+  .stm.open .sm-panel{display:flex}
+}

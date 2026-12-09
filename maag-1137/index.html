@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAAG-1137 — единый чекаут без регистрации</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/state-menu.css">
 <style>
 /*
 VOICE: MAAG как в макете Figma «1440 - checkout» / «360 - checkout»: белые блоки на #f7f7f7, чёрный, Helvetica Neue Light, капслок.
@@ -127,13 +128,9 @@ body[data-verified=false] .dimmable{opacity:.4;pointer-events:none}
   .items{gap:8px 2px}
 }
 
-/* demo bar (not part of the design) */
-.demo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:20;max-width:calc(100vw - 16px);background:var(--white);border:.5px solid var(--black);padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;font-size:11px;line-height:14px;letter-spacing:.44px;text-transform:uppercase}
-.demo .lbl{color:var(--mute)}
-.demo button{padding:2px 0;border-bottom:1px solid transparent}
-.demo button:hover,.demo button.on{border-bottom-color:var(--black)}
-.demo .hint{width:100%;text-align:center;color:var(--mute);text-transform:none;letter-spacing:.2px}
-@media (max-width:760px){.demo{bottom:8px}.page{padding-bottom:132px}}
+/* место под закреплённое меню состояний */
+body{padding-bottom:160px}
+@media (max-width:760px){body{padding-bottom:72px}}
 
 /* order done */
 .done{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -237,19 +234,6 @@ body[data-verified=false] .dimmable{opacity:.4;pointer-events:none}
   </div>
 </main>
 
-<div class="demo" id="demo" role="group" aria-label="Состояния прототипа">
-  <span class="lbl">Состояние</span>
-  <button type="button" data-s="phone">Телефон</button>
-  <button type="button" data-s="code">Код из СМС</button>
-  <button type="button" data-s="new">Новый клиент</button>
-  <button type="button" data-s="newfilled">Всё заполнено</button>
-  <button type="button" data-s="known">Клиент найден</button>
-  <button type="button" data-s="blocked">Номер заблокирован</button>
-  <button type="button" data-s="exhausted">Попытки исчерпаны</button>
-  <button type="button" data-s="errors">Ошибки формы</button>
-  <span class="hint">Код из СМС: 1234. Номер +7 (953) 240-02-32 есть в базе, +7 (900) 000-00-00 заблокирован, любой другой — новый клиент.</span>
-</div>
-
 <div class="done" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneT">
   <div class="bx">
     <h3 id="doneT">Заказ принят</h3>
@@ -258,6 +242,7 @@ body[data-verified=false] .dimmable{opacity:.4;pointer-events:none}
   </div>
 </div>
 
+<script src="../shared/state-menu.js"></script>
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)};
@@ -314,7 +299,7 @@ body[data-verified=false] .dimmable{opacity:.4;pointer-events:none}
     $('#order').disabled=!valid();
     [['#fName',name,'name'],['#fSur',sur,'sur'],['#fMail',mail,'mail']].forEach(function(a){sync($(a[0]),a[1]);setHelp(a[0],S.errs[a[2]]||'')});
     sync($('#fPhone'),phone);
-    [].forEach.call(document.querySelectorAll('#demo [data-s]'),function(b){b.classList.toggle('on',b.dataset.s===S.cur)});
+    if(menu)menu.update();
   }
 
   function fill(n,s,m){name.value=n;sur.value=s;mail.value=m}
@@ -395,8 +380,12 @@ body[data-verified=false] .dimmable{opacity:.4;pointer-events:none}
   });
   $('#doneClose').addEventListener('click',function(){$('#done').hidden=true;B.classList.remove('lock')});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#done').hidden)$('#doneClose').click()});
-  [].forEach.call(document.querySelectorAll('#demo [data-s]'),function(b){b.addEventListener('click',function(){setState(b.dataset.s)})});
 
+  var STATES=[['phone','Телефон'],['code','Код из смс'],['new','Новый клиент'],['newfilled','Всё заполнено'],['known','Клиент найден'],['blocked','Номер заблокирован'],['exhausted','Попытки исчерпаны'],['errors','Ошибки формы']];
+  var menu=StateMenu.mount({get:function(){return{
+    groups:[{label:'Состояние',items:STATES.map(function(a){return{id:a[0],label:a[1],active:S.cur===a[0]}}),onSelect:function(id){setState(id)}}],
+    note:'Код из смс: 1234. Номер +7 (953) 240-02-32 есть в базе, +7 (900) 000-00-00 заблокирован, любой другой — новый клиент.'
+  }}});
   var h=location.hash.slice(1);
   setState(states[h]?h:'phone');
   window.addEventListener('hashchange',function(){var k=location.hash.slice(1);if(states[k]&&k!==S.cur)setState(k)});

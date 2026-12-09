@@ -111,20 +111,7 @@ img{display:block}
 .note{padding:28px 30px 120px;font-size:12px;line-height:18px;color:var(--mute);max-width:980px}
 
 /* ---------- панель вариантов (не часть макета) ---------- */
-#panel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100;width:min(1040px,calc(100vw - 20px));background:#111;color:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:12px/1.35 var(--font)}
-#panel .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
-#panel .r.scroll{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
-#panel button{flex:none;padding:6px 10px;border-radius:6px;background:#2b2b2b;color:#ddd;white-space:nowrap}
-#panel button:hover{background:#3a3a3a}
-#panel button.on{background:#fff;color:#111;font-weight:600}
-#panel button.cur{background:transparent;border:1px dashed #666;color:#aaa}
-#panel button.cur.on{background:#666;color:#fff;border-color:#666}
-#panel .seg2{display:flex;gap:4px;padding-right:8px;margin-right:2px;border-right:1px solid #333}
-#panel .desc{text-align:center;color:#d6d6d6;padding:0 4px}
-#panel .desc b{color:#fff}
-#panel label{display:flex;gap:6px;align-items:center;color:#aaa}
-#panel select,#panel input{font:inherit}
-#panel .ti{color:#888}
+body{padding-bottom:210px}
 
 /* ================= HOME: варианты hover (только устройства с hover) ================= */
 @media(hover:hover){
@@ -205,9 +192,10 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
   .ftr .legal{flex-direction:column;gap:32px;padding:20px 16px;background:var(--black);color:var(--white);border-top-color:#333}
   #view-home .sp{background:var(--black)}
   .plp-filters{gap:16px;font-size:12px}
-  #panel{bottom:8px;padding:8px 10px}
+  body{padding-bottom:72px}
 }
 </style>
+<link rel="stylesheet" href="../shared/state-menu.css">
 </head>
 <body data-hv="dim">
 
@@ -286,8 +274,8 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
   <div class="note">Структура карточки и размеры повторяют каталог ecrubrand.com/catalog/women-jeans/. Фото товаров подгружаются с CDN ECRU, нужен интернет.</div>
 </main>
 
-<div id="panel"></div>
 
+<script src="../shared/state-menu.js"></script>
 <script>
 (function(){
   /* ---------- данные PLP ---------- */
@@ -336,7 +324,6 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
     ]
   };
   var state={view:'home',hv:'dim',d:450,e:'cubic-bezier(.2,.6,.2,1)'};
-  var panel=document.getElementById('panel');
   var views={home:document.getElementById('view-home'),plp:document.getElementById('view-plp')};
 
   function apply(push){
@@ -348,26 +335,26 @@ body[data-hv=plp-F] .card:hover .seg{opacity:1}
     render();
   }
   function find(){var l=VARS[state.view];return l.filter(function(v){return v[0]===state.hv})[0]||l[1]}
-  function render(){
-    panel.innerHTML='';
-    function row(cls){var r=document.createElement('div');r.className='r'+(cls?' '+cls:'');panel.appendChild(r);return r}
-    function btn(r,txt,on,fn,cls){var b=document.createElement('button');b.textContent=txt;b.className=(on?'on ':'')+(cls||'');b.onclick=fn;r.appendChild(b);return b}
-    var r=row();
-    var s=document.createElement('div');s.className='seg2';r.appendChild(s);
-    btn(s,'Главная',state.view==='home',function(){state.view='home';state.hv='dim';apply(true);window.scrollTo(0,0)});
-    btn(s,'PLP',state.view==='plp',function(){state.view='plp';state.hv='plp-B';apply(true);window.scrollTo(0,0)});
-    var t=document.createElement('span');t.className='ti';t.textContent='ECRU-173 · Доработка анимации зума';r.appendChild(t);
-    var r2=row('scroll');
-    VARS[state.view].forEach(function(v){btn(r2,v[1],state.hv===v[0],function(){state.hv=v[0];apply(true)},v[4]?'cur':'')});
-    var cv=find();var d=document.createElement('div');d.className='desc';d.innerHTML='<b>'+cv[2]+'</b> '+cv[3];panel.appendChild(d);
-    var r3=row();
-    var l=document.createElement('label');l.innerHTML='Длительность <input type="range" min="150" max="900" step="50" value="'+state.d+'"> <b>'+state.d+'ms</b>';
-    l.querySelector('input').oninput=function(e){state.d=+e.target.value;l.querySelector('b').textContent=state.d+'ms';document.documentElement.style.setProperty('--d',state.d+'ms')};
-    r3.appendChild(l);
-    var l2=document.createElement('label');l2.innerHTML='Кривая <select><option value="cubic-bezier(.2,.6,.2,1)">ease-out мягкая</option><option value="ease">ease</option><option value="linear">linear</option><option value="cubic-bezier(.16,1,.3,1)">expo-out</option></select>';
-    var sel=l2.querySelector('select');sel.value=state.e;sel.onchange=function(e){state.e=e.target.value;document.documentElement.style.setProperty('--e',state.e)};
-    r3.appendChild(l2);
-  }
+  var extra=document.createElement('div');
+  var l=document.createElement('label');l.innerHTML='Длительность <input type="range" min="150" max="900" step="50" value="'+state.d+'"> <b>'+state.d+'ms</b>';
+  l.querySelector('input').oninput=function(e){state.d=+e.target.value;l.querySelector('b').textContent=state.d+'ms';document.documentElement.style.setProperty('--d',state.d+'ms')};
+  extra.appendChild(l);
+  var l2=document.createElement('label');l2.innerHTML='Кривая <select><option value="cubic-bezier(.2,.6,.2,1)">ease-out мягкая</option><option value="ease">ease</option><option value="linear">linear</option><option value="cubic-bezier(.16,1,.3,1)">expo-out</option></select>';
+  var sel=l2.querySelector('select');sel.value=state.e;sel.onchange=function(e){state.e=e.target.value;document.documentElement.style.setProperty('--e',state.e)};
+  extra.appendChild(l2);
+  var menu=StateMenu.mount({get:function(){
+    var cv=find();
+    return{
+      groups:[
+        {label:'Страница',items:[{id:'home',label:'Главная',active:state.view==='home'},{id:'plp',label:'PLP',active:state.view==='plp'}],
+         onSelect:function(id){state.view=id;state.hv=id==='home'?'dim':'plp-B';apply(true);window.scrollTo(0,0)}},
+        {label:'Вариант hover',items:VARS[state.view].map(function(v){return{id:v[0],label:v[1],active:state.hv===v[0]}}),
+         onSelect:function(id){state.hv=id;apply(true)}}
+      ],
+      note:cv[2]+' '+cv[3],
+      extra:extra
+    }}});
+  function render(){menu.update()}
 
   document.querySelectorAll('.tile').forEach(function(t){
     t.addEventListener('click',function(e){e.preventDefault()});

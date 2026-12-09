@@ -13,6 +13,7 @@ Open `maag-1115/index.html` in a browser, no build step.
 ## Structure
 
 - `index.html` — project selector (tabs MAAG / VILET, task list in each)
+- `shared/` — общее меню переключения состояний прототипов (`state-menu.css` + `state-menu.js`, Figma «MAAG» → system-menu). Десктоп: панель закреплена внизу по центру; ≤760px: кнопка «Меню» справа внизу, панель раскрывается над ней и закрывается по выбору, клику снаружи и Esc. Подключено в `maag-1137/` и `ecru-173/`; API: `StateMenu.mount({get})`, `menu.update()`
 - `maag-1110/` — MAAG catalog with quick add to cart (1440 / 360, with the mobile tab bar, from Figma «MAAG» frames «1440 - catalog» / «360 - catalog»)
   - «+» on a card opens colour + size: a panel over the lower edge of the photo on desktop, a dimmed bottom sheet on ≤760px; tapping a size adds the item at once, «Отменить» undoes it, the header cart badge counts
   - Esc / outside click / ✕ close the picker; the second icon in the 360 header switches to one column
