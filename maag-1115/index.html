@@ -80,30 +80,21 @@ img{display:block}
 .pct{min-height:14px;font-variant-numeric:tabular-nums}
 .bot{display:flex;flex-direction:column;align-items:center;gap:48px}
 
-/* subscribe: the button turns into the field in the same slot */
-.sub{display:flex;justify-content:center;height:36px}
-.sbtn{height:36px;padding:0 12px;border:.5px solid var(--black);background:var(--white);display:inline-flex;align-items:center}
-.sform{display:flex;width:min(340px,100%);height:36px;border:.5px solid var(--black)}
-.sform:focus-within{box-shadow:inset 0 0 0 .5px var(--black)}
-.sform input{flex:1;font:inherit;font-size:16px;border:0;outline:0;padding:0 12px;background:none;text-align:left}
-.sform button{width:36px}
-.sform[hidden],.sbtn[hidden]{display:none}
-.sdone{align-self:center}
-
+/* subscribe: label + underlined field with arrow (node 11324:143331) */
+.sub{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sub p{margin:0}
+.sform{width:200px;display:flex;flex-direction:column;text-align:left}
+.sfield{display:flex;align-items:center;gap:4px;padding:18px 0 10px;/* 18 = скрытый label в макете */border-bottom:.5px solid var(--black)}
+.sfield input{flex:1;min-width:0;font:inherit;font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase;color:var(--black);border:0;outline:0;padding:0;background:none;border-radius:0}
+.sfield input::placeholder{color:var(--mute);opacity:1}
+.sfield button{flex:none;width:20px;height:20px;display:block}
+.sfield button img{width:20px;height:20px;display:block}
+.sform:focus-within .sfield{box-shadow:0 .5px 0 var(--black)}
+.smsg{height:22px;padding:2px 0 6px;font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
 .links{display:flex;flex-direction:column;align-items:center;gap:16px}
 .soc{display:flex;gap:12px}
 .soc a,.soc img{width:16px;height:16px}
 
-/* «Покупателям» accordion */
-.acc{display:flex;flex-direction:column;align-items:center}
-.acc-h{display:flex;align-items:center;gap:4px;height:18px}
-.acc-h img{width:16px;height:16px;transition:transform .25s ease}
-.acc-h[aria-expanded=true] img{transform:rotate(180deg)}
-.acc-p{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
-.acc-p.open{grid-template-rows:1fr}
-.acc-p>div{overflow:hidden;visibility:hidden;transition:visibility 0s .25s}
-.acc-p.open>div{visibility:visible;transition-delay:0s}
-.acc-l{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:16px}
 
 /* new-in block */
 #new{display:none;padding-bottom:80px}
@@ -151,7 +142,7 @@ body.is-new #new{display:flex}
 ::view-transition-new(root){animation:in .5s cubic-bezier(.4,0,.2,1) both}
 @keyframes out{to{opacity:0;transform:translateY(-60px)}}
 @keyframes in{from{opacity:0;transform:translateY(60px)}}
-@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.acc-p,.acc-h img{transition:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 </head>
 <body>
@@ -192,9 +183,12 @@ body.is-new #new{display:flex}
     </div>
     <div class="sp" aria-hidden="true"></div>
     <div class="bot">
-      <div class="sub t12">
-        <button class="sbtn" id="subBtn" type="button">Подписаться на новости</button>
-        <form class="sform" id="subForm" hidden><input type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required><button aria-label="Подписаться">→</button></form>
+      <div class="sub">
+        <p class="t12">Подписка на рассылку</p>
+        <form class="sform" id="subForm" novalidate>
+          <div class="sfield"><input type="email" id="subEmail" placeholder="Email" aria-label="Email" autocomplete="email" required><button type="submit" aria-label="Подписаться"><img data-src="assets/arrow-right.svg" alt=""></button></div>
+          <p class="smsg" id="subMsg" role="status" aria-live="polite"></p>
+        </form>
       </div>
       <nav class="links t12" aria-label="Компания">
         <a href="#">О нас</a><a href="#">Магазины</a><a href="#">Карьера</a>
@@ -202,12 +196,6 @@ body.is-new #new{display:flex}
       <div class="soc">
         <a href="#" aria-label="ВКонтакте"><img data-src="assets/vk.svg" alt=""></a>
         <a href="#" aria-label="Телеграм"><img data-src="assets/tg.svg" alt=""></a>
-      </div>
-      <div class="acc">
-        <button class="acc-h t12" id="accBtn" type="button" aria-expanded="false" aria-controls="accPanel">Покупателям<img data-src="assets/chevron.svg" alt=""></button>
-        <div class="acc-p" id="accPanel"><div><nav class="acc-l t10" aria-label="Покупателям">
-          <a href="#">Условия использования подарочных карт</a><a href="#">Политика конфиденциальности</a><a href="#">Политика cookie</a>
-        </nav></div></div>
       </div>
     </div>
   </footer>
@@ -285,13 +273,11 @@ addEventListener('popstate',()=>swap(location.hash==='#new'));
 if(location.hash==='#new')show(true);
 
 /* subscribe */
-const subBtn=document.getElementById('subBtn'),subForm=document.getElementById('subForm');
-subBtn.addEventListener('click',()=>{subBtn.hidden=true;subForm.hidden=false;subForm.querySelector('input').focus()});
-subForm.addEventListener('submit',e=>{e.preventDefault();subForm.replaceWith(Object.assign(document.createElement('span'),{className:'sdone',textContent:'Спасибо, вы подписаны'}))});
-
-/* «Покупателям» */
-const accBtn=document.getElementById('accBtn'),accPanel=document.getElementById('accPanel');
-accBtn.addEventListener('click',()=>{const o=accPanel.classList.toggle('open');accBtn.setAttribute('aria-expanded',o)});
+const subForm=document.getElementById('subForm'),subEmail=document.getElementById('subEmail'),subMsg=document.getElementById('subMsg');
+subEmail.addEventListener('input',()=>{subMsg.textContent=''});
+subForm.addEventListener('submit',e=>{e.preventDefault();
+  if(!subEmail.checkValidity()||!subEmail.value.trim()){subMsg.textContent='Введите корректный email';subEmail.focus();return}
+  subMsg.textContent='Спасибо, вы подписаны';subEmail.value='';subEmail.blur()});
 render();
 }
 </script>
