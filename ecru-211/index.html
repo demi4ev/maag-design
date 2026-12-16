@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECRU — поп-ап «Распродажа»: анимация появления</title>
+<title>ECRU-211 — Поп-ап «Распродажа»: анимация появления</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
@@ -11,7 +11,7 @@
 Макет: Figma ECRU, фрейм «tile B» (1440): главная + поп-ап «Распродажа» (440 px: фото, РАСПРОДАЖА, Скидки до -50%, три кнопки) на затемнении 50%.
 Токены: text-1000 #000, text-000 #fff, text-500 #919191, text-red #d72b2b, surface-200 #e9e9e9, border-1000 #000, border-300 #e6e6e6.
 Шрифт: Pretendard (Bold — заголовки, SemiBold — шапка), как в макете.
-Задача: анимация появления поп-апа — пять вариантов A–E, переключаются панелью внизу (не часть макета ECRU).
+Задача ECRU-211: анимация появления поп-апа — мягкий подъём (380 мс, ease-out, 16 px) на затемнении 260 мс; закрытие 200 мс. Кнопка «Показать снова» внизу — не часть макета ECRU.
 Главная (шапка, hero, плитки, Get the look, футер) собрана так же, как в ecru-173.
 */
 :root{
@@ -101,7 +101,7 @@ img{display:block}
 .tick-in{display:flex;flex:none;gap:8px;padding-right:8px;animation:mq 70s linear infinite}
 @keyframes mq{to{transform:translateX(-50%)}}
 /* ---------- поп-ап «Распродажа» (Figma: popup F, 440 px) ---------- */
-.pop-root{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px 16px 176px}
+.pop-root{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px 16px 100px}
 .pop-root[hidden]{display:none}
 body.pop-lock{overflow:hidden}
 .pop-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
@@ -115,7 +115,6 @@ body.pop-lock{overflow:hidden}
 .pop-eb{margin:0;font-weight:700;font-size:12px;line-height:18px}
 .pop-t{margin:0;font-weight:700;font-size:40px;line-height:48px}
 .pop-t b{color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
-.m{overflow:hidden}.in{display:block}
 .pop-btns{display:flex;flex-direction:column;gap:8px}
 .pop-row{display:flex;gap:8px}
 .pop-b{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:40px;padding:10px 14px;font-weight:700;font-size:14px;line-height:20px;text-transform:uppercase;white-space:nowrap;transition:background-color .2s,color .2s}
@@ -130,44 +129,21 @@ body.pop-lock{overflow:hidden}
   .pop-t{font-size:32px;line-height:38px}
   .pop-root{padding-bottom:64px}
 }
-/* ---------- анимации появления ---------- */
+/* ---------- анимация появления (мягкий подъём) ---------- */
 @keyframes sc{from{opacity:0}}
 @keyframes kfA{from{opacity:0;transform:translateY(16px)}}
-@keyframes kfB{from{opacity:0;transform:scale(.97)}}
-@keyframes kfUp{from{opacity:0;transform:translateY(8px)}}
-@keyframes kfZoom{from{transform:scale(1.1)}}
-@keyframes kfWipe{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
-@keyframes kfLine{from{transform:translateY(105%)}}
 @keyframes kfFade{from{opacity:0}}
-@keyframes kfOpen{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0)}}
-@keyframes kfSpring{0%{opacity:0;transform:translateY(48px) scale(.94)}35%{opacity:1}100%{transform:none}}
 @keyframes kfOut{to{opacity:0;transform:translateY(8px)}}
 @keyframes scOut{to{opacity:0}}
-.v-a .pop-scrim{animation:sc 260ms both}
-.v-a .pop{animation:kfA 380ms cubic-bezier(.2,.8,.2,1) both}
-.v-b .pop-scrim{animation:sc 260ms both}
-.v-b .pop{animation:kfB 340ms cubic-bezier(.2,.8,.2,1) both}
-.v-b .pop-photo img{animation:kfZoom 900ms cubic-bezier(.2,.8,.2,1) both}
-.v-b .pop-eb,.v-b .pop-t,.v-b .pop-b1,.v-b .pop-row{animation:kfUp 420ms cubic-bezier(.2,.8,.2,1) both}
-.v-b .pop-eb{animation-delay:200ms}.v-b .pop-t{animation-delay:260ms}.v-b .pop-b1{animation-delay:340ms}.v-b .pop-row{animation-delay:400ms}
-.v-c .pop-scrim{animation:sc 260ms both}
-.v-c .pop{animation:kfFade 200ms both}
-.v-c .pop-photo{animation:kfWipe 560ms cubic-bezier(.7,0,.2,1) 100ms both}
-.v-c .in{animation:kfLine 480ms cubic-bezier(.2,.8,.2,1) both}
-.v-c .pop-eb .in{animation-delay:420ms}.v-c .pop-t .in{animation-delay:500ms}
-.v-c .pop-b1,.v-c .pop-row{animation:kfUp 400ms cubic-bezier(.2,.8,.2,1) both}
-.v-c .pop-b1{animation-delay:640ms}.v-c .pop-row{animation-delay:700ms}
-.v-d .pop-scrim{animation:sc 300ms both}
-.v-d .pop{animation:kfOpen 520ms cubic-bezier(.7,0,.2,1) both}
-.v-d .pop-body,.v-d .pop-photo img{animation:kfFade 300ms ease-out 320ms both}
-.v-e .pop-scrim{animation:sc 260ms both}
-.v-e .pop{animation:kfSpring 560ms cubic-bezier(.34,1.45,.64,1) both}
-.is-out .pop{animation:kfOut 200ms ease-in forwards!important}
-.is-out .pop-scrim{animation:scOut 200ms forwards!important}
-.rm .pop{animation:kfFade 160ms both!important}
-.rm .pop-scrim{animation:sc 160ms both!important}
-.rm .pop-photo,.rm .pop-photo img,.rm .pop-body,.rm .pop-eb,.rm .pop-t,.rm .pop-b1,.rm .pop-row,.rm .in{animation:none!important}
-.rm.is-out .pop{animation:kfOut 120ms forwards!important}
+.pop-scrim{animation:sc 260ms both}
+.pop{animation:kfA 380ms cubic-bezier(.2,.8,.2,1) both}
+.is-out .pop{animation:kfOut 200ms ease-in forwards}
+.is-out .pop-scrim{animation:scOut 200ms forwards}
+@media(prefers-reduced-motion:reduce){
+  .pop{animation-name:kfFade;animation-duration:160ms}
+  .pop-scrim{animation-duration:160ms}
+  .is-out .pop{animation:kfOut 120ms forwards}
+}
 @media(prefers-reduced-motion:reduce){.tick-in{animation:none}}
 
 body{padding-bottom:120px}
@@ -296,76 +272,45 @@ body{padding-bottom:120px}
 <script src="../shared/state-menu.js"></script>
 <script>
 (function(){
-  var INFO={
-    a:['A · Мягкий подъём','380 мс · карточка проявляется и поднимается на 16 px'],
-    b:['B · Каскад','≈ 900 мс · фото, текст, цифра -50% набегает от нуля, кнопки по очереди'],
-    c:['C · Шторка','≈ 850 мс · фото открывается маской, строки выезжают из-под линии'],
-    d:['D · Раскрытие от линии','≈ 820 мс · карточка раскрывается из линии по центру'],
-    e:['E · Пружина','560 мс · лёгкий перелёт и возврат']
-  };
-
-  var root=document.getElementById('pop'),card=document.getElementById('pop-card'),num=document.getElementById('pop-n');
+  var root=document.getElementById('pop'),card=document.getElementById('pop-card');
   var mq=window.matchMedia('(prefers-reduced-motion:reduce)');
-  var h=location.hash.slice(1);
-  var state={v:INFO[h]?h:'b',rm:false},raf=0,lastFocus=null,closing=0,openFlag=false;
-  function isRm(){return state.rm||mq.matches}
-  function play(){
-    cancelAnimationFrame(raf);clearTimeout(closing);
-    root.className='pop-root';void root.offsetWidth;
-    root.className='pop-root v-'+state.v+(isRm()?' rm':'');
-    if((state.v==='b'||state.v==='c')&&!isRm()){
-      num.textContent='-0%';
-      var delay=state.v==='b'?260:500,t0=null;
-      var step=function(t){
-        if(t0===null)t0=t;
-        var p=Math.min(Math.max((t-t0-delay)/800,0),1);
-        num.textContent='-'+Math.round(50*(1-Math.pow(1-p,3)))+'%';
-        if(p<1)raf=requestAnimationFrame(step);
-      };
-      raf=requestAnimationFrame(step);
-    }else num.textContent='-50%';
-  }
+  var lastFocus=null,closing=0,isOpen=false;
   function open(){
-    if(!openFlag){
+    clearTimeout(closing);
+    if(!isOpen){
       lastFocus=document.activeElement;
       var sw=window.innerWidth-document.documentElement.clientWidth;
       if(sw>0)document.body.style.paddingRight=sw+'px';
       document.body.classList.add('pop-lock');
-      root.hidden=false;openFlag=true;
+      root.hidden=false;isOpen=true;
     }
-    play();
+    root.className='pop-root';void root.offsetWidth;
     card.focus({preventScroll:true});
   }
   function close(){
-    if(!openFlag)return;
-    cancelAnimationFrame(raf);num.textContent='-50%';
+    if(!isOpen)return;
     root.classList.add('is-out');
     closing=setTimeout(function(){
-      root.hidden=true;root.className='pop-root';openFlag=false;
+      root.hidden=true;root.className='pop-root';isOpen=false;
       document.body.classList.remove('pop-lock');document.body.style.paddingRight='';
       if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
-    },isRm()?130:210);
+    },mq.matches?130:210);
   }
   document.getElementById('pop-x').addEventListener('click',close);
   document.getElementById('pop-scrim').addEventListener('click',close);
   [].forEach.call(root.querySelectorAll('[data-close]'),function(a){a.addEventListener('click',function(e){e.preventDefault();close()})});
   document.addEventListener('keydown',function(e){
-    if(!openFlag)return;
+    if(!isOpen)return;
     if(e.key==='Escape'){close();return}
     if(e.key!=='Tab')return;
     var f=[].slice.call(card.querySelectorAll('button,a[href]')),first=f[0],last=f[f.length-1];
     if(e.shiftKey&&(document.activeElement===first||document.activeElement===card)){e.preventDefault();last.focus()}
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
   });
-  /* меню состояний (не часть макета) */
-  var menu=StateMenu.mount({get:function(){return{
-    groups:[
-      {label:'Анимация появления',items:Object.keys(INFO).map(function(k){return{id:k,label:INFO[k][0],active:state.v===k}}),
-        onSelect:function(id){state.v=id;history.replaceState(null,'','#'+id);open()}},
-      {label:'Поп-ап',items:[{id:'replay',label:'Показать снова'},{id:'rm',label:'Уменьшить движение',active:state.rm}],
-        onSelect:function(id){if(id==='rm')state.rm=!state.rm;open()}}
-    ],
-    note:INFO[state.v][1]
+  /* кнопка повторного показа (не часть макета) */
+  StateMenu.mount({get:function(){return{
+    groups:[{label:'Поп-ап',items:[{id:'replay',label:'Показать снова'}],onSelect:function(){open()}}],
+    note:'Показ в проде: через 5–8 секунд на странице, один раз за сессию.'
   }}});
   setTimeout(open,700);
 })();
