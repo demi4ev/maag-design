@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECRU — поп-ап «Распродажа»: анимация появления</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+/*
+Макет: Figma ECRU, фрейм «tile B» (1440): главная + поп-ап «Распродажа» (440 px: фото, РАСПРОДАЖА, Скидки до -50%, три кнопки) на затемнении 50%.
+Токены: text-1000 #000, text-000 #fff, text-500 #919191, text-red #d72b2b, surface-200 #e9e9e9, border-1000 #000, border-300 #e6e6e6.
+Шрифт: Pretendard (Bold — заголовки, SemiBold — шапка), как в макете.
+Задача: анимация появления поп-апа — пять вариантов A–E, переключаются панелью внизу (не часть макета ECRU).
+Главная (шапка, hero, плитки, Get the look, футер) собрана так же, как в ecru-173.
+*/
+:root{
+  --black:#000;--white:#fff;--mute:#919191;--line:#e6e6e6;--ph:#efeeec;--grey:#e9e9e9;--red:#d72b2b;
+  --font:Pretendard,"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--white);color:var(--black);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img{display:block}
+:focus-visible{outline:1px solid var(--black);outline-offset:3px}
+.view[hidden]{display:none}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:30;background:var(--white);border-bottom:1px solid var(--black);height:41px}
+.hdr-in{position:relative;display:flex;align-items:center;gap:40px;height:40px;padding:0 30px}
+.hdr .left{display:flex;align-items:center;gap:40px;flex:1;min-width:0}
+.hdr .search{display:flex;align-items:center;gap:12px;padding-right:24px;height:40px;border-right:1px solid var(--black);font-weight:600;font-size:12px;line-height:18px;text-transform:uppercase}
+.hdr .search img,.hdr .ico img{width:20px;height:20px}
+.hdr .gender{display:flex;gap:20px;font-weight:600;font-size:12px;line-height:18px;text-transform:uppercase}
+.hdr .gender a{padding:10px 0;color:var(--mute)}
+.hdr .gender a.on{color:var(--black);border-bottom:2px solid var(--black)}
+.hdr .right{display:flex;align-items:center;justify-content:flex-end;gap:28px;font-weight:600;font-size:12px;line-height:18px;text-transform:uppercase}
+.hdr .lang{display:flex;gap:12px}.hdr .lang .off{color:var(--mute)}
+.hdr .geo{display:flex;align-items:center;gap:6px}.hdr .geo img{width:16px;height:16px}
+.hdr .logo{position:absolute;left:50%;top:50%;width:95px;height:26px;transform:translate(-50%,-50%)}
+.hdr .ico{display:flex;align-items:center}
+.hdr .only-m{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;aspect-ratio:1440/810;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:24px;padding:56px 30px;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero.shade .txt{color:var(--white)}
+.sp{height:150px;background:var(--white)}
+.hero.shade::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 59.865%,rgba(0,0,0,.5))}
+.hero .txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;text-transform:uppercase}
+.hero .eyebrow{padding:2px 4px;font-weight:700;font-size:16px;line-height:18px}
+.hero h2{margin:0;padding:4px 8px;font-weight:700;font-size:34px;line-height:38px}
+.pag{position:relative;z-index:2;display:flex;gap:12px;align-items:flex-start}
+.pag i{display:block;width:4px;height:4px;background:var(--white);opacity:.5}
+.pag b{display:flex;align-items:center;width:60px;height:4px;background:rgba(255,255,255,.5)}
+.pag b::after{content:"";width:40px;height:4px;background:var(--white)}
+.hero .sound{position:absolute;z-index:2;right:24px;bottom:24px;width:20px;height:20px}
+
+/* ---------- плитки категорий (главная) ---------- */
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.tile{position:relative;display:flex;flex-direction:column;min-width:0}
+.tile-title{position:relative;display:flex;justify-content:center;padding:0 8px;overflow:hidden;font-weight:700;font-size:18px;line-height:24px;text-align:center;text-transform:uppercase}
+.tile-title span{position:relative}
+.tile-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--ph)}
+.tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+
+/* ---------- get the look ---------- */
+.look{background:var(--black);color:var(--white);display:flex;flex-direction:column;align-items:center}
+.look h2{margin:0;width:100%;padding:30px 30px 16px;text-align:center;font-weight:700;font-size:34px;line-height:38px;text-transform:uppercase}
+.look-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.look-grid a{position:relative;display:flex;align-items:flex-end;aspect-ratio:4/5;padding:8px 16px}
+.look-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.look-grid p{position:relative;margin:0;width:100%;text-align:center;font-weight:700;font-size:18px;line-height:24px;text-transform:uppercase}
+.look .btn{margin:24px 32px 40px;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:10px 14px;border:2px solid var(--white);font-weight:700;font-size:14px;line-height:20px;text-transform:uppercase;white-space:nowrap}
+
+/* ---------- footer ---------- */
+.ftr .sub{display:flex;flex-direction:column;align-items:center;gap:32px;padding:80px 30px 48px;text-align:center}
+.ftr .sub h3{margin:0 0 8px;font-weight:700;font-size:40px;line-height:48px}
+.ftr .sub p{margin:0;font-weight:700;font-size:18px;line-height:24px;text-transform:uppercase}
+.ftr .sub .btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:10px 14px;background:var(--black);color:var(--white);font-weight:700;font-size:14px;line-height:20px;text-transform:uppercase}
+.ftr .menu{display:flex;align-items:center;gap:80px;padding:20px 30px}
+.ftr .menu .list{display:flex;flex:1;gap:24px;font-weight:700;font-size:12px;line-height:18px;text-transform:uppercase;white-space:nowrap}
+.ftr .menu .soc{display:flex;gap:24px;width:120px}
+.ftr .menu .soc img{width:24px;height:24px}
+.ftr .legal{display:flex;justify-content:space-between;gap:20px;padding:20px 30px;border-top:1px solid var(--line);font-size:12px;line-height:18px}
+.ftr .legal .l{display:flex;flex-wrap:wrap;gap:8px 20px}
+
+/* ---------- верхняя полоса и бегущая строка (Figma: top-notification, top-bar) ---------- */
+.top{position:sticky;top:0;z-index:30}
+.top .hdr{position:relative}
+.nb{display:flex;align-items:center;gap:16px;padding:11px 30px;background:var(--grey);font-size:12px;line-height:18px}
+.nb p{flex:1;margin:0}
+.nb .u{text-decoration:underline;text-underline-position:from-font}
+.nb .ar{display:flex;gap:8px;align-items:center}
+.nb button{display:flex;width:12px;height:12px;padding:0}
+.nb button img{width:12px;height:12px}
+.nb .prev img{transform:rotate(90deg)}.nb .next img{transform:rotate(-90deg)}
+.tick{height:30px;display:flex;align-items:center;overflow:hidden;background:var(--black);color:var(--white);font-size:12px;line-height:18px;white-space:nowrap}
+.tick-in{display:flex;flex:none;gap:8px;padding-right:8px;animation:mq 70s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* ---------- поп-ап «Распродажа» (Figma: popup F, 440 px) ---------- */
+.pop-root{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px 16px 176px}
+.pop-root[hidden]{display:none}
+body.pop-lock{overflow:hidden}
+.pop-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.pop{position:relative;width:440px;max-width:100%;max-height:100%;overflow:auto;background:var(--white);border:1px solid var(--black);outline:0}
+.pop-photo{position:relative;aspect-ratio:400/300;overflow:hidden;background:var(--ph)}
+.pop-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pop-x{position:absolute;top:15px;right:9px;z-index:2;width:16px;height:16px}
+.pop-x img{width:16px;height:16px}
+.pop-body{display:flex;flex-direction:column;gap:16px;padding:32px}
+.pop-tx{display:flex;flex-direction:column;margin-bottom:8px}
+.pop-eb{margin:0;font-weight:700;font-size:12px;line-height:18px}
+.pop-t{margin:0;font-weight:700;font-size:40px;line-height:48px}
+.pop-t b{color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+.m{overflow:hidden}.in{display:block}
+.pop-btns{display:flex;flex-direction:column;gap:8px}
+.pop-row{display:flex;gap:8px}
+.pop-b{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;height:40px;padding:10px 14px;font-weight:700;font-size:14px;line-height:20px;text-transform:uppercase;white-space:nowrap;transition:background-color .2s,color .2s}
+.pop-b1{background:var(--black);color:var(--white)}
+.pop-b1:hover{background:#262626}
+.pop-b2{background:var(--white);color:var(--black);border:2px solid var(--black)}
+.pop-b2:hover{background:var(--black);color:var(--white)}
+.pop :focus-visible{outline:2px solid #4d90fe;outline-offset:2px}
+@media(max-width:600px){
+  .nb{padding:11px 16px}
+  .pop-body{padding:20px;gap:12px}
+  .pop-t{font-size:32px;line-height:38px}
+  .pop-root{padding-bottom:64px}
+}
+/* ---------- анимации появления ---------- */
+@keyframes sc{from{opacity:0}}
+@keyframes kfA{from{opacity:0;transform:translateY(16px)}}
+@keyframes kfB{from{opacity:0;transform:scale(.97)}}
+@keyframes kfUp{from{opacity:0;transform:translateY(8px)}}
+@keyframes kfZoom{from{transform:scale(1.1)}}
+@keyframes kfWipe{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@keyframes kfLine{from{transform:translateY(105%)}}
+@keyframes kfFade{from{opacity:0}}
+@keyframes kfOpen{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0)}}
+@keyframes kfSpring{0%{opacity:0;transform:translateY(48px) scale(.94)}35%{opacity:1}100%{transform:none}}
+@keyframes kfOut{to{opacity:0;transform:translateY(8px)}}
+@keyframes scOut{to{opacity:0}}
+.v-a .pop-scrim{animation:sc 260ms both}
+.v-a .pop{animation:kfA 380ms cubic-bezier(.2,.8,.2,1) both}
+.v-b .pop-scrim{animation:sc 260ms both}
+.v-b .pop{animation:kfB 340ms cubic-bezier(.2,.8,.2,1) both}
+.v-b .pop-photo img{animation:kfZoom 900ms cubic-bezier(.2,.8,.2,1) both}
+.v-b .pop-eb,.v-b .pop-t,.v-b .pop-b1,.v-b .pop-row{animation:kfUp 420ms cubic-bezier(.2,.8,.2,1) both}
+.v-b .pop-eb{animation-delay:200ms}.v-b .pop-t{animation-delay:260ms}.v-b .pop-b1{animation-delay:340ms}.v-b .pop-row{animation-delay:400ms}
+.v-c .pop-scrim{animation:sc 260ms both}
+.v-c .pop{animation:kfFade 200ms both}
+.v-c .pop-photo{animation:kfWipe 560ms cubic-bezier(.7,0,.2,1) 100ms both}
+.v-c .in{animation:kfLine 480ms cubic-bezier(.2,.8,.2,1) both}
+.v-c .pop-eb .in{animation-delay:420ms}.v-c .pop-t .in{animation-delay:500ms}
+.v-c .pop-b1,.v-c .pop-row{animation:kfUp 400ms cubic-bezier(.2,.8,.2,1) both}
+.v-c .pop-b1{animation-delay:640ms}.v-c .pop-row{animation-delay:700ms}
+.v-d .pop-scrim{animation:sc 300ms both}
+.v-d .pop{animation:kfOpen 520ms cubic-bezier(.7,0,.2,1) both}
+.v-d .pop-body,.v-d .pop-photo img{animation:kfFade 300ms ease-out 320ms both}
+.v-e .pop-scrim{animation:sc 260ms both}
+.v-e .pop{animation:kfSpring 560ms cubic-bezier(.34,1.45,.64,1) both}
+.is-out .pop{animation:kfOut 200ms ease-in forwards!important}
+.is-out .pop-scrim{animation:scOut 200ms forwards!important}
+.rm .pop{animation:kfFade 160ms both!important}
+.rm .pop-scrim{animation:sc 160ms both!important}
+.rm .pop-photo,.rm .pop-photo img,.rm .pop-body,.rm .pop-eb,.rm .pop-t,.rm .pop-b1,.rm .pop-row,.rm .in{animation:none!important}
+.rm.is-out .pop{animation:kfOut 120ms forwards!important}
+@media(prefers-reduced-motion:reduce){.tick-in{animation:none}}
+
+body{padding-bottom:120px}
+/* ================= адаптив: 768 / 360 ================= */
+@media(max-width:1000px){
+  .hero{aspect-ratio:768/1024}
+  .cats .tile-title{font-size:18px}
+  .hdr .gender,.hdr .search span,.hdr .right .geo span{display:none}
+  .hdr .search{padding-right:0;border-right:0}
+  .ftr .menu{gap:40px}
+}
+@media(max-width:600px){
+  .hdr-in{padding:0 16px;gap:16px}.hdr .left{gap:16px}
+  .hdr .logo{width:73px;height:20px}
+  .hdr .only-m{display:flex}.hdr .geo{display:none}.hdr .right{gap:16px}
+  .hero{aspect-ratio:360/600;padding:16px;gap:40px}
+  .hero h2{font-size:26px;line-height:30px;padding:4px 0}
+  .hero .txt{width:100%}
+  .hero .sound{right:16px;bottom:16px}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile-title{font-size:14px;line-height:18px;min-height:36px;align-items:flex-end}
+  .look h2{font-size:26px;line-height:30px;padding:30px 16px 16px}
+  .look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .look-grid p{font-size:14px;line-height:18px}
+  .ftr .sub{align-items:flex-start;text-align:left;gap:20px;padding:64px 16px 32px}
+  .ftr .sub h3{font-size:34px;line-height:42px}
+  .ftr .sub p{font-size:14px;line-height:18px}
+  .ftr .menu{flex-direction:column;align-items:flex-start;gap:48px;padding:40px 16px;background:var(--black);color:var(--white)}
+  .ftr .menu .list{flex-direction:column;gap:24px}
+  .ftr .menu .soc{width:auto}.ftr .menu .soc img{filter:invert(1)}
+  #view-home .sp{background:var(--black)}
+  .ftr .legal{flex-direction:column;gap:32px;padding:20px 16px;background:var(--black);color:var(--white);border-top-color:#333}
+}
+</style>
+<link rel="stylesheet" href="../shared/state-menu.css">
+</head>
+<body>
+<div class="top">
+  <div class="nb"><p>Get 20% off select full-price styles with code FW2026. Eligible styles: Menswear, Womenswear, and Everything Else. <a class="u" href="#">Details</a></p><div class="ar"><button class="prev" type="button" aria-label="Previous"><img src="assets/ico-chev12.svg" alt=""></button><button class="next" type="button" aria-label="Next"><img src="assets/ico-chev12.svg" alt=""></button></div><button type="button" aria-label="Close"><img src="assets/ico-close-s.svg" alt=""></button></div>
+  <div class="tick" aria-hidden="true"><div class="tick-in"><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span><span>Sale: up to 50% off on the new collection</span><span>•</span></div></div>
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="left">
+        <a class="ico only-m" href="#" aria-label="Menu"><img src="assets/ico-menu.svg" alt=""></a>
+        <a class="ico only-m" href="#" aria-label="Geo"><img src="assets/ico-geo.svg" alt=""></a>
+        <a class="search" href="#"><img src="assets/ico-search.svg" alt=""><span>Search</span></a>
+        <nav class="gender"><a class="on" href="#">Woman</a><a href="#">Man</a></nav>
+      </div>
+      <a class="logo" href="#" aria-label="ECRU"><img src="assets/logo-ecru.svg" alt="ECRU" width="95" height="26" style="width:100%;height:100%"></a>
+      <div class="right">
+        <div class="lang"><span>EN</span><span class="off">RU</span></div>
+        <a class="geo" href="#"><span>Moscow</span><img src="assets/ico-chevron.svg" alt=""></a>
+        <a class="ico" href="#" aria-label="Saved"><img src="assets/ico-saved.svg" alt=""></a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- ============ ГЛАВНАЯ ============ -->
+<main class="view" id="view-home">
+  <section class="hero">
+    <img src="assets/hero1-a.jpg" alt="">
+    <div class="txt"><div class="eyebrow">Pick your path, find your fit</div><h2>Win a trip to London to see Madison beer</h2></div>
+    <div class="pag"><i></i><i></i><b></b><i></i></div>
+    <img class="sound" src="assets/ico-sound.svg" alt="" style="inset:auto 24px 24px auto;width:20px;height:20px;object-fit:contain">
+  </section>
+
+  <section class="cats" id="cats">
+    <a class="tile" href="#"><div class="tile-title"><span>TOPS AND BODYSUITS</span></div><div class="tile-img"><img src="assets/cat-tops.jpg" alt=""></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>DRESSES AND JUMPSUITS</span></div><div class="tile-img"><img src="assets/cat-dresses.jpg" alt=""></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>TROUSERS</span></div><div class="tile-img"><img src="assets/cat-trousers.jpg" alt=""></div></a>
+    <a class="tile" href="#"><div class="tile-title"><span>SHORTS AND BERMUDAS</span></div><div class="tile-img"><img src="assets/cat-shorts.jpg" alt=""></div></a>
+  </section>
+
+  <section class="hero shade">
+    <img src="assets/hero2-a.jpg" alt="">
+    <div class="txt"><div class="eyebrow">Pick your path, find your fit</div><h2>Win a trip to London to see Madison beer</h2></div>
+    <div class="pag"><i></i><i></i><b></b><i></i></div>
+  </section>
+
+  <section class="look">
+    <h2>Get the look</h2>
+    <div class="look-grid">
+      <a href="#"><img src="assets/look-1.jpg" alt=""><p>TOPS AND BODYSUITS</p></a>
+      <a href="#"><img src="assets/look-2.jpg" alt=""><p>TROUSERS</p></a>
+      <a href="#"><img src="assets/look-3.jpg" alt=""><p>SHORTS AND BERMUDAS</p></a>
+      <a href="#"><img src="assets/look-4.jpg" alt=""><p>SHORTS AND BERMUDAS</p></a>
+    </div>
+    <a class="btn" href="#">See all styles</a>
+  </section>
+
+  <footer class="ftr">
+    <div class="sub">
+      <div><h3>SUBSCRIBE TO OUR NEWSLETTER</h3><p>Be the first to get the latest news about trends, promotions and much more!</p></div>
+      <a class="btn" href="#">Subscribe</a>
+    </div>
+    <div class="menu">
+      <div class="list"><a href="#">Editorial</a><a href="#">About us</a><a href="#">Support</a><a href="#">Stores</a><a href="#">Career</a></div>
+      <div class="soc"><img src="assets/ico-vk.svg" alt="VK"><img src="assets/ico-tg.svg" alt="Telegram"><img src="assets/ico-tt.svg" alt="TikTok"></div>
+    </div>
+    <div class="legal">
+      <div class="l"><a href="#">Privacy policy</a><a href="#">Cookies</a><a href="#">Terms of use</a><a href="#">Gift cards terms of use</a></div>
+      <span>ⓒ ECRU 2026, JSC New Fashion (rmixed trade partner)</span>
+    </div>
+  </footer>
+  <div class="sp"></div>
+</main>
+
+<div class="pop-root" id="pop" hidden>
+  <div class="pop-scrim" id="pop-scrim"></div>
+  <div class="pop" id="pop-card" role="dialog" aria-modal="true" aria-labelledby="pop-title" tabindex="-1">
+    <div class="pop-photo"><img src="assets/cat-tops.jpg" alt=""></div>
+    <button class="pop-x" id="pop-x" type="button" aria-label="Закрыть"><img src="assets/ico-close-w.svg" alt=""></button>
+    <div class="pop-body">
+      <div class="pop-tx">
+        <p class="pop-eb m"><span class="in">РАСПРОДАЖА</span></p>
+        <h2 class="pop-t m" id="pop-title" aria-label="Скидки до -50%"><span class="in" aria-hidden="true">Скидки до <b id="pop-n">-50%</b></span></h2>
+      </div>
+      <div class="pop-btns">
+        <a class="pop-b pop-b1" href="#" data-close>Смотреть всё</a>
+        <div class="pop-row"><a class="pop-b pop-b2" href="#" data-close>Женское</a><a class="pop-b pop-b2" href="#" data-close>Мужское</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../shared/state-menu.js"></script>
+<script>
+(function(){
+  var INFO={
+    a:['A · Мягкий подъём','380 мс · карточка проявляется и поднимается на 16 px'],
+    b:['B · Каскад','≈ 900 мс · фото, текст, цифра -50% набегает от нуля, кнопки по очереди'],
+    c:['C · Шторка','≈ 850 мс · фото открывается маской, строки выезжают из-под линии'],
+    d:['D · Раскрытие от линии','≈ 820 мс · карточка раскрывается из линии по центру'],
+    e:['E · Пружина','560 мс · лёгкий перелёт и возврат']
+  };
+
+  var root=document.getElementById('pop'),card=document.getElementById('pop-card'),num=document.getElementById('pop-n');
+  var mq=window.matchMedia('(prefers-reduced-motion:reduce)');
+  var h=location.hash.slice(1);
+  var state={v:INFO[h]?h:'b',rm:false},raf=0,lastFocus=null,closing=0,openFlag=false;
+  function isRm(){return state.rm||mq.matches}
+  function play(){
+    cancelAnimationFrame(raf);clearTimeout(closing);
+    root.className='pop-root';void root.offsetWidth;
+    root.className='pop-root v-'+state.v+(isRm()?' rm':'');
+    if((state.v==='b'||state.v==='c')&&!isRm()){
+      num.textContent='-0%';
+      var delay=state.v==='b'?260:500,t0=null;
+      var step=function(t){
+        if(t0===null)t0=t;
+        var p=Math.min(Math.max((t-t0-delay)/800,0),1);
+        num.textContent='-'+Math.round(50*(1-Math.pow(1-p,3)))+'%';
+        if(p<1)raf=requestAnimationFrame(step);
+      };
+      raf=requestAnimationFrame(step);
+    }else num.textContent='-50%';
+  }
+  function open(){
+    if(!openFlag){
+      lastFocus=document.activeElement;
+      var sw=window.innerWidth-document.documentElement.clientWidth;
+      if(sw>0)document.body.style.paddingRight=sw+'px';
+      document.body.classList.add('pop-lock');
+      root.hidden=false;openFlag=true;
+    }
+    play();
+    card.focus({preventScroll:true});
+  }
+  function close(){
+    if(!openFlag)return;
+    cancelAnimationFrame(raf);num.textContent='-50%';
+    root.classList.add('is-out');
+    closing=setTimeout(function(){
+      root.hidden=true;root.className='pop-root';openFlag=false;
+      document.body.classList.remove('pop-lock');document.body.style.paddingRight='';
+      if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+    },isRm()?130:210);
+  }
+  document.getElementById('pop-x').addEventListener('click',close);
+  document.getElementById('pop-scrim').addEventListener('click',close);
+  [].forEach.call(root.querySelectorAll('[data-close]'),function(a){a.addEventListener('click',function(e){e.preventDefault();close()})});
+  document.addEventListener('keydown',function(e){
+    if(!openFlag)return;
+    if(e.key==='Escape'){close();return}
+    if(e.key!=='Tab')return;
+    var f=[].slice.call(card.querySelectorAll('button,a[href]')),first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===first||document.activeElement===card)){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  });
+  /* меню состояний (не часть макета) */
+  var menu=StateMenu.mount({get:function(){return{
+    groups:[
+      {label:'Анимация появления',items:Object.keys(INFO).map(function(k){return{id:k,label:INFO[k][0],active:state.v===k}}),
+        onSelect:function(id){state.v=id;history.replaceState(null,'','#'+id);open()}},
+      {label:'Поп-ап',items:[{id:'replay',label:'Показать снова'},{id:'rm',label:'Уменьшить движение',active:state.rm}],
+        onSelect:function(id){if(id==='rm')state.rm=!state.rm;open()}}
+    ],
+    note:INFO[state.v][1]
+  }}});
+  setTimeout(open,700);
+})();
+</script>
+</body>
+</html>
