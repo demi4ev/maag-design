@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECRU-225: Новогоднее оформление</title>
+<style>
+body{margin:0;padding:40px;background:#fff;color:#000;font:14px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:light}
+main{max-width:720px}
+h1{font:inherit;margin:0 0 4px}p{margin:0 0 24px}
+a{color:inherit}
+.stage{display:flex;align-items:center;justify-content:center;gap:64px;height:240px;border:1px solid #e0e0e0;margin-bottom:16px}
+.big{--fav-size:96px;--fav-hit:160px}
+label{display:flex;gap:8px;align-items:center;margin-bottom:24px}
+@media (max-width:600px){body{padding:16px}.stage{gap:16px}}
+</style>
+<script src="favorite-button.js" defer></script>
+</head>
+<body>
+<main>
+<h1>ECRU-225: Новогоднее оформление</h1>
+<p>Кнопка «В избранное»: сердце, серебряная звезда, залитое сердце. Слева крупно, справа в размере сайта (20 px).</p>
+<div class="stage">
+  <favorite-button class="big" label="В избранное, крупно"></favorite-button>
+  <favorite-button label="В избранное"></favorite-button>
+</div>
+<label><input type="checkbox" id="slow"> Замедлить в 4 раза</label>
+<p>Разработчику: <a href="favorite-button.js">компонент</a> и <a href="https://github.com/demi4ev/maag-design/blob/main/ecru-225/spec.md">спецификация</a>.</p>
+</main>
+<script>
+document.getElementById('slow').addEventListener('change',function(){
+  var on=this.checked;
+  document.querySelectorAll('favorite-button').forEach(function(b){b.toggleAttribute('slow',false);if(on)b.setAttribute('slow','4')});
+});
+</script>
+</body>
+</html>
