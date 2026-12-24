@@ -1,7 +1,7 @@
-# VILET-161: кнопка «В избранное»: сердце → звезда → сердце
+# VILET-181: кнопка «В избранное»: сердце → звезда → сердце
 
-Задача: https://jira.awg.ru/browse/VILET-161  
-Прототип: https://demi4ev.github.io/maag-design/vilet-161/
+Задача: https://jira.awg.ru/browse/VILET-181  
+Прототип: https://demi4ev.github.io/maag-design/vilet-181/
 
 ## Подключение
 ```html

@@ -43,6 +43,6 @@ Open `maag-1115/index.html` in a browser, no build step.
 - `vilet-132/` — VILET home page with expanding menu (1440 / 768 / 360 from Figma «main-menu 18-11-2026»)
   - Menu opens from the burger, «Одежда» expands the submenu (side panel on desktop/tablet, replaces the list on mobile), Esc / overlay / ✕ close it
   - Placeholders (grey blocks) mark photos not yet exported from Figma: «Pants» heroes, «Tops»/«Looks» tiles, #VILETLOOKS grid
-- `vilet-161/` — VILET, кнопка добавления в избранное (ссылка `/vilet-161/`)
+- `vilet-181/` — VILET, новогодняя тема 2026-2027: кнопка «В избранное» (ссылка `/vilet-181/`)
   - По клику контур сердца перетекает в серебристую звезду и затем в залитое сердце, 920 мс; снятие из избранного без анимации
   - `favorite-button.js` — веб-компонент без зависимостей, `spec.md` — подключение, тайминги и что проверить
