@@ -71,11 +71,13 @@ img{display:block}
 .views button{display:block;width:28px;height:28px}
 .views svg{display:block;fill:none;stroke:var(--black);stroke-width:.5}
 .views .m{display:none}
+.views .d[aria-pressed="true"]{position:relative}
+.views .d[aria-pressed="true"]::after{content:"";position:absolute;left:7px;right:7px;bottom:-1px;height:.5px;background:var(--black)}
 
 /* product grid */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 8px;padding:2px var(--edge) 80px}
 .card{position:relative;display:flex;flex-direction:column;gap:16px}
-.card .img{position:relative;display:block;aspect-ratio:692/985;overflow:hidden}
+.card .img{position:relative;display:block;aspect-ratio:692/985;overflow:hidden;container-type:inline-size}
 .card .img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .info{display:flex;gap:4px;align-items:flex-start}
 .tp{flex:1;display:flex;flex-direction:column;gap:10px}
@@ -104,7 +106,7 @@ img{display:block}
 .fav img{width:20px;height:20px}
 .sec .lbl{font-size:10px;line-height:14px;letter-spacing:.4px;text-transform:uppercase;width:100%;text-align:center}
 .sw,.sz{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
-.sw button{display:block;padding:4px;border:.5px solid transparent}
+.sw button{display:block;flex:none;padding:4px;border:.5px solid transparent}
 .sw button.on{border-color:var(--black)}
 .sw button.out{opacity:.4}
 .sw img{display:block;width:52px;height:70px;object-fit:cover}
@@ -112,10 +114,11 @@ img{display:block}
 .sz button{display:flex;align-items:center;justify-content:center;height:32px;min-width:32px;padding:6px 2px;background:var(--white);border:.5px solid var(--gray);font-size:14px;line-height:20px;letter-spacing:.56px;text-transform:uppercase;text-align:center}
 .sz button:hover:not(:disabled){border-color:var(--black)}
 .sz button:disabled{background:var(--ph);border-color:var(--ph);color:var(--mute);cursor:default}
-.done{align-items:center;justify-content:center;gap:20px;padding:10px 16px;font-size:12px;line-height:18px;text-transform:none}
-.done .ok{display:flex;gap:4px;align-items:center;letter-spacing:.24px;white-space:nowrap}
-.done .ok img{width:20px;height:20px}
-.done button{letter-spacing:.48px;text-transform:uppercase;white-space:nowrap}
+.done{align-items:center;justify-content:center;gap:20px;padding:10px 16px;font-size:12px;line-height:18px;text-transform:none;text-align:center;cursor:default}
+.done .msg,.sheet .donebar .msg{letter-spacing:.24px;white-space:nowrap}
+.done button,.sheet .donebar button{letter-spacing:.48px;text-transform:uppercase;white-space:nowrap}
+/* narrow card: message and link stack */
+@container (max-width:335px){.done{flex-direction:column;gap:0}}
 
 /* bottom sheet (360) */
 .dim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
@@ -134,14 +137,27 @@ body.sheet-open .sheet{transform:none;visibility:visible}
 .sheet .sec .lbl{text-align:left}
 .sheet .sw,.sheet .sz{justify-content:flex-start;flex-wrap:nowrap}
 .sheet .sz button{font-size:14px}
-.sheet .donebar{align-self:stretch;display:flex;align-items:center;gap:30px;font-size:12px;line-height:18px}
-.sheet .donebar .ok{display:flex;gap:4px;align-items:center;letter-spacing:.24px;white-space:nowrap}
-.sheet .donebar .ok img{width:20px;height:20px}
-.sheet .donebar .acts{display:flex;gap:16px;align-items:center;text-transform:uppercase;letter-spacing:.48px;white-space:nowrap}
+.sheet .donebar{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;font-size:12px;line-height:18px}
+
+@media(max-width:340px){.sheet .donebar{flex-direction:column}}
 
 /* tab bar (360) */
 .tabbar{display:none}
 
+/* compact desktop grid (middle view icon) */
+@media(min-width:761px){
+  .grid.dense{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 1px}
+  .dense .card{gap:8px}
+  .dense .card .img{aspect-ratio:231/328}
+  .dense .tp{gap:4px}
+  .dense .tp .name{font-size:12px;line-height:18px;letter-spacing:.48px;min-height:36px}
+  .dense .clr{display:none}
+  .dense .sec{padding-left:4px;padding-right:4px}
+  .dense .sw,.dense .sz{width:100%}
+  .dense .panel .sw{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none}
+}
+@media(min-width:761px) and (max-width:1300px){.grid.dense{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:960px){.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px){:root{--side:var(--edge)}.logo{left:72px}}
 @media(max-width:760px){
   :root{--edge:16px}
@@ -217,8 +233,8 @@ body.sheet-open .sheet{transform:none;visibility:visible}
     <div class="sortrow">
       <div class="sort t12"><button class="on">recommended</button><button>new</button><button>low price</button><button>high price</button></div>
       <span class="views">
-        <button class="d" aria-label="Крупно"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="0" width="24" height="24"/><path d="M7 27.25h14"/></svg></button>
-        <button class="d" aria-label="Средне"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="0" width="11" height="11"/><rect x="2" y="13" width="11" height="11"/><rect x="15" y="13" width="11" height="11"/><rect x="15" y="0" width="11" height="11"/></svg></button>
+        <button class="d" aria-label="Крупно" data-dense="0" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="0" width="24" height="24"/></svg></button>
+        <button class="d" aria-label="Средне" data-dense="1" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="0" width="11" height="11"/><rect x="2" y="13" width="11" height="11"/><rect x="15" y="13" width="11" height="11"/><rect x="15" y="0" width="11" height="11"/></svg></button>
         <button class="d" aria-label="Мелко"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="0" width="7" height="11"/><rect x="2" y="13" width="7" height="11"/><rect x="11" y="0" width="7" height="11"/><rect x="11" y="13" width="7" height="11"/><rect x="20" y="0" width="7" height="11"/><rect x="20" y="13" width="7" height="11"/></svg></button>
       </span>
     </div>
@@ -267,10 +283,12 @@ const swatches=(c,ci,flat)=>`<div class="sw" role="radiogroup" aria-label="Цв�
 const sizes=(c,ci)=>`<div class="sz">${SIZES.map(s=>`<button data-act="size" data-i="${ci}" data-s="${s}"${c.v[c.color].out.includes(s)?' disabled aria-label="'+s+', нет в наличии"':''}>${s}</button>`).join('')}</div>`;
 const pick=(c,ci,flat)=>`<div class="sec"><span class="lbl">Цвет</span>${swatches(c,ci,flat)}</div><div class="sec last"><span class="lbl">Размер</span>${sizes(c,ci)}</div><span class="rule"></span><button class="fav" data-act="fav"><img src="assets/like.svg" alt="">Добавить в избранное</button>`;
 
+const DONE='<span class="msg">Товар успешно добавлен.</span><button data-act="cart">Смотреть корзину</button>';
+
 const cardHtml=(c,i)=>`<article class="card" data-i="${i}" data-st="${c.st}">
   <a class="img" href="#"><img data-src="${c.v[c.color].img}" alt="">
     <div class="panel" data-stop></div>
-    <div class="done" data-stop><span class="ok"><img data-src="assets/icon-check.svg" alt=""><span>Добавлено · <b class="sz-l" style="font-weight:300"></b></span></span><button data-act="undo" data-i="${i}">Отменить</button></div>
+    <div class="done" data-stop role="status"></div>
   </a>
   <div class="info"><div class="tp">
     <div><a class="name t14" href="#">${c.title}</a><div class="price t14">${c.old?`<s>${c.old}</s><span class="sale">${c.price}</span>`:`<span>${c.price}</span>`}</div></div>
@@ -290,7 +308,7 @@ function paintCard(i){
   el.querySelector('.clr').innerHTML=c.v.slice(0,4).map(k=>`<i style="background:${k.c}"></i>`).join('')+(c.v.length>4?`<span>+${c.v.length-4}</span>`:'');
   const im=el.querySelector('.img>img');if(im.getAttribute('src')!==c.v[c.color].img){im.style.visibility='';im.parentElement.classList.remove('miss');im.src=c.v[c.color].img}
   el.querySelector('.panel').innerHTML=pick(c,i);
-  el.querySelector('.sz-l').textContent=c.size||'';
+  el.querySelector('.done').innerHTML=c.st==='added'?DONE:'';
   el.querySelector('.add').setAttribute('aria-expanded',c.st==='picking');
 }
 function paintBadge(bump){
@@ -304,7 +322,7 @@ function paintSheet(){
   const price=c.old?`<s>${c.old}</s><span class="sale">${c.price}</span>`:`<span>${c.price}</span>`;
   const head=`<div class="sh-top"><b class="sh-title">${c.title}</b><div class="price">${price}</div></div><button class="x" data-act="close" aria-label="Закрыть"><img src="assets/close.svg" alt=""></button><div class="gal">${(k.gal||[k.img]).map(g=>`<img src="${g}" alt="">`).join('')}</div>`;
   sheet.innerHTML=head+(c.st==='added'
-    ?`<div class="donebar"><span class="ok"><img src="assets/icon-check.svg" alt=""><span>Добавлено · ${c.size}</span></span><span class="acts"><button data-act="undo" data-i="${openIdx}">Отменить</button><a href="#" data-act="cart">В корзину</a></span></div>`
+    ?`<div class="donebar" role="status">${DONE}</div>`
     :pick(c,openIdx,true));
   document.body.classList.add('sheet-open','lock');
 }
@@ -328,12 +346,6 @@ function add(i,s){
   if(mob())paintSheet();
   else{clearTimeout(c.t);c.t=setTimeout(()=>{if(c.st==='added'){c.st='idle';paintCard(i)}},4500)}
 }
-function undo(i){
-  const c=cards[i];
-  if(c.st!=='added')return;
-  clearTimeout(c.t);count=Math.max(0,count-1);c.st='idle';c.size=null;paintCard(i);paintBadge();
-  if(openIdx===i){openIdx=-1;paintSheet()}
-}
 function pickColor(i,k){const c=cards[i];c.color=k;paintCard(i);if(openIdx===i)paintSheet()}
 
 function render(){
@@ -352,7 +364,6 @@ document.addEventListener('click',e=>{
     if(a==='add')openCard(i);
     else if(a==='color')pickColor(i,+b.dataset.c);
     else if(a==='size')add(i,b.dataset.s);
-    else if(a==='undo')undo(i);
     else if(a==='close')close(openIdx);
     return;
   }
@@ -372,6 +383,10 @@ document.querySelectorAll('.views .m').forEach(b=>b.addEventListener('click',()=
   cols=+b.dataset.cols;
   document.querySelectorAll('.views .m').forEach(x=>x.setAttribute('aria-pressed',x===b));
   grid.classList.toggle('one',cols===1);
+}));
+document.querySelectorAll('.views .d[data-dense]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.views .d[data-dense]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  grid.classList.toggle('dense',b.dataset.dense==='1');
 }));
 document.querySelectorAll('.sort button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.sort button').forEach(x=>x.classList.toggle('on',x===b));
